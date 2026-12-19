@@ -418,26 +418,57 @@
       currentReviewOrder = null;
     });
 
+    let _isSyncingOrders = false;
+    let _orderRealtimeChannel = null;
+
     async function syncOrderStatuses() {
-      let changed = false;
-      if (typeof SajivaData.syncMyOrdersFromSupabase === "function") {
-        if (await SajivaData.syncMyOrdersFromSupabase()) changed = true;
+      if (_isSyncingOrders) return;
+      _isSyncingOrders = true;
+      try {
+        let changed = false;
+        if (typeof SajivaData.syncMyOrdersFromSupabase === "function") {
+          if (await SajivaData.syncMyOrdersFromSupabase()) changed = true;
+        }
+        if (typeof SajivaData.syncOrdersFromServer === "function") {
+          if (await SajivaData.syncOrdersFromServer()) changed = true;
+        }
+        if (changed) renderOrders();
+      } catch (err) {
+        console.warn("[SAJIVA] Gagal sinkronisasi status pesanan:", err);
+      } finally {
+        _isSyncingOrders = false;
       }
-      if (typeof SajivaData.syncOrdersFromServer === "function") {
-        if (await SajivaData.syncOrdersFromServer()) changed = true;
+    }
+
+    function setupOrderRealtime() {
+      try {
+        const sb = window.SajivaSupabase && typeof SajivaSupabase.getClient === "function" ? SajivaSupabase.getClient() : null;
+        if (!sb || _orderRealtimeChannel) return;
+        _orderRealtimeChannel = sb
+          .channel("buyer-order-status-live")
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "order" }, function () {
+            syncOrderStatuses();
+          })
+          .subscribe();
+      } catch (err) {
+        console.warn("[SAJIVA] Realtime pesanan tidak aktif, memakai polling otomatis.");
       }
-      if (changed) renderOrders();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       renderOrders();
       Promise.all([Auth.initSession(), SajivaData.loadAll()]).then(([, res]) => {
-        if (res && res.updated) {
-          renderOrders();
-        }
+        if (res && res.updated) renderOrders();
         syncOrderStatuses();
+        setupOrderRealtime();
       });
       window.addEventListener("focus", syncOrderStatuses);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) syncOrderStatuses();
+      });
+      setInterval(() => {
+        if (!document.hidden) syncOrderStatuses();
+      }, 4000);
     });
   </script>
 
