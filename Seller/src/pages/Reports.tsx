@@ -126,7 +126,7 @@ export default function Reports() {
         </div>
       </div>
 
-      <div className="flex overflow-x-auto gap-3 pb-2 snap-x snap-mandatory lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:pb-0 [&>*]:min-w-[210px] [&>*]:shrink-0 [&>*]:snap-start lg:[&>*]:min-w-0">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 [&>*]:min-w-0 [&>*]:p-3.5 sm:[&>*]:p-5">
         <div className="bg-white rounded-2xl p-5 border border-neutral-soft">
           <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
             Total Pendapatan
