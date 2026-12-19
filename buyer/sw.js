@@ -1,4 +1,4 @@
-const CACHE_NAME = "sajiva-static-v1";
+const CACHE_NAME = "sajiva-static-v3";
 const STATIC_ASSETS = [
   "/",
   "/index.html",

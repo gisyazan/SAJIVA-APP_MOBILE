@@ -137,7 +137,7 @@
 
         if (currentRole === "seller") {
           Toast.show(`Selamat datang, ${result.user.storeName || result.user.name}! Mengalihkan ke Dashboard Toko...`, "success");
-          setTimeout(() => window.location.href = "seller/index.html", 800);
+          setTimeout(() => window.location.href = "/seller/", 800);
         } else {
           Toast.show(`Selamat datang, ${result.user.name}! Mengalihkan ke Beranda...`, "success");
           setTimeout(() => window.location.href = "index.html", 800);

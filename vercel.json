@@ -1,18 +1,12 @@
 {
   "buildCommand": "npm run setup && npm run build",
   "outputDirectory": "buyer",
-  "cleanUrls": false,
   "redirects": [
     {
       "source": "/seller",
       "destination": "/seller/",
       "permanent": false
     }
-  ],
-  "rewrites": [
-    { "source": "/", "destination": "/index.html" },
-    { "source": "/seller/", "destination": "/seller/index.html" },
-    { "source": "/seller/(.*)", "destination": "/seller/$1" }
   ],
   "headers": [
     {
