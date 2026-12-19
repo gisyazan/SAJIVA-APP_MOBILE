@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.sajiva_app_mobile.twa",
+        "sha256_cert_fingerprints": ["E5:98:CA:87:96:58:C8:9B:48:24:D6:74:FB:36:75:9A:97:87:E5:B1:10:4F:40:FB:36:DD:57:69:D3:8E:39:76"]
+      }
+    }]
