@@ -11,7 +11,7 @@ export default function DashboardLayout() {
 
   return (
     <div className="min-h-screen bg-neutral-bg flex flex-col">
-      <header className="sticky top-0 z-30 h-[72px] bg-white/95 border-b border-neutral-soft">
+      <header className="sticky top-0 z-30 h-[72px] bg-white border-b border-neutral-soft shadow-sm">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button

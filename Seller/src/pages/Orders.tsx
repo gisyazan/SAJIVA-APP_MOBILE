@@ -92,7 +92,7 @@ export default function Orders() {
             key={p.id}
             className="bg-white rounded-2xl border border-neutral-soft p-4 space-y-3"
           >
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cream">
+            <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-cream">
               <div>
                 <Link to={`/orders/${encodeURIComponent(p.id)}`} className="text-xs font-extrabold text-ink hover:text-primary">
                   {p.id}
@@ -100,7 +100,7 @@ export default function Orders() {
                 <p className="text-[11px] text-ink-soft">{p.pembeli} · {p.tanggal}</p>
               </div>
               <span
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${warnaStatus(p.status)}`}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 ${warnaStatus(p.status)}`}
               >
                 {p.status}
               </span>
@@ -124,16 +124,16 @@ export default function Orders() {
                 <button
                   type="button"
                   onClick={() => ubahStatus(p.id, "Siap Diambil")}
-                  className="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition"
+                  className="flex-1 px-3 py-2.5 rounded-xl bg-primary text-white text-xs font-bold leading-tight whitespace-nowrap hover:bg-primary-dark transition"
                 >
-                  Setujui &amp; Terbitkan Tiket
+                  Setujui Pesanan
                 </button>
               )}
               {p.status === "Siap Diambil" && (
                 <button
                   type="button"
                   onClick={() => navigate("/tickets")}
-                  className="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition"
+                  className="flex-1 px-3 py-2.5 rounded-xl bg-primary text-white text-xs font-bold leading-tight whitespace-nowrap hover:bg-primary-dark transition"
                 >
                   Scan QR / Verifikasi
                 </button>
@@ -141,7 +141,7 @@ export default function Orders() {
               <button
                 type="button"
                 onClick={() => navigate(`/orders/${encodeURIComponent(p.id)}`)}
-                className="flex-1 py-2 rounded-xl border border-neutral-soft text-xs font-bold text-ink hover:border-primary"
+                className="flex-1 px-3 py-2.5 rounded-xl border border-neutral-soft text-xs font-bold leading-tight whitespace-nowrap hover:border-primary"
               >
                 Detail
               </button>
@@ -197,7 +197,7 @@ export default function Orders() {
                 </td>
                 <td className="px-4 py-3.5">
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${warnaStatus(p.status)}`}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 ${warnaStatus(p.status)}`}
                   >
                     {p.status}
                   </span>

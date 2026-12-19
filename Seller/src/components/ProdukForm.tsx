@@ -1,3 +1,4 @@
+import CategorySelect from "./CategorySelect";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import type { Produk, Kategori } from "../lib/produk";
 
@@ -235,20 +236,7 @@ export default function ProdukForm({
         <label className="block text-xs font-bold text-ink mb-1.5">
           Kategori
         </label>
-        <select
-          className={inputClass}
-          value={categoryId ?? ""}
-          onChange={(e) =>
-            setCategoryId(e.target.value ? Number(e.target.value) : null)
-          }
-        >
-          <option value="">— Pilih Kategori —</option>
-          {kategori.map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.name}
-            </option>
-          ))}
-        </select>
+        <CategorySelect options={kategori} value={categoryId} onChange={setCategoryId} />
       </div>
 
       {formErr && (
