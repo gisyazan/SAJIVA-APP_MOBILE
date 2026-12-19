@@ -2,46 +2,30 @@
   "buildCommand": "npm run setup && npm run build",
   "outputDirectory": "buyer",
   "cleanUrls": false,
-  "trailingSlash": false,
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/index.html"
-    },
+  "redirects": [
     {
       "source": "/seller",
-      "destination": "/seller/index.html"
-    },
-    {
-      "source": "/seller/",
-      "destination": "/seller/index.html"
-    },
-    {
-      "source": "/seller/(.*)",
-      "destination": "/seller/$1"
+      "destination": "/seller/",
+      "permanent": false
     }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/seller/", "destination": "/seller/index.html" },
+    { "source": "/seller/(.*)", "destination": "/seller/$1" }
   ],
   "headers": [
     {
       "source": "/sw.js",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache"
-        },
-        {
-          "key": "Service-Worker-Allowed",
-          "value": "/"
-        }
+        { "key": "Cache-Control", "value": "no-cache" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
       ]
     },
     {
       "source": "/manifest.json",
       "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/manifest+json; charset=utf-8"
-        }
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }
       ]
     }
   ]
