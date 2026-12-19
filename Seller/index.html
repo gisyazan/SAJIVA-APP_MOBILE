@@ -11,24 +11,23 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <!-- SAJIVA PWA -->
-  <meta name="theme-color" content="#E05A2B">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="SAJIVA">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("/sw.js").catch(function () {});
-      });
-    }
-  </script>
-</head>
+    <meta name="theme-color" content="#E05A2B" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/assets/img/icon-192.png" />
+  </head>
   <body>
     <div id="root"></div>
+    <script>
+      function showErr(msg) {
+        var d = document.getElementById("sajiva-err") || document.createElement("pre");
+        d.id = "sajiva-err";
+        d.style.cssText = "position:fixed;inset:12px;z-index:99999;background:#fff0f0;color:#b00020;border:2px solid #b00020;padding:14px;border-radius:12px;overflow:auto;font-size:13px;white-space:pre-wrap;";
+        d.textContent += msg + "\n\n";
+        document.body.appendChild(d);
+      }
+      window.addEventListener("error", function (e) { showErr("ERROR: " + (e.error ? (e.error.stack || e.error.message) : e.message)); });
+      window.addEventListener("unhandledrejection", function (e) { showErr("PROMISE: " + (e.reason ? (e.reason.stack || e.reason.message || e.reason) : e.reason)); });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
