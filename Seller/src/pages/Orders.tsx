@@ -156,23 +156,23 @@ export default function Orders() {
       </div>
 
       {/* Tampilan Tabel Desktop Lebar */}
-      <div className="hidden xl:block bg-white rounded-2xl overflow-hidden border border-neutral-soft">
-        <table className="w-full text-sm">
-          <thead className="bg-cream text-ink-soft text-left text-xs font-bold uppercase tracking-wide border-b border-neutral-soft">
+      <div className="hidden xl:block bg-white rounded-2xl overflow-hidden border-2 border-[#C4C0B8]">
+        <table className="w-full text-sm border-collapse">
+          <thead className="bg-cream text-ink-soft text-left text-xs font-bold uppercase tracking-wide">
             <tr>
-              <th className="px-5 py-3.5">Pesanan</th>
-              <th className="px-4 py-3.5">Pembeli</th>
-              <th className="px-4 py-3.5">Menu</th>
-              <th className="px-4 py-3.5">Kode Tiket</th>
-              <th className="px-4 py-3.5">Tunai</th>
-              <th className="px-4 py-3.5">Status</th>
-              <th className="px-5 py-3.5 text-right">Aksi</th>
+              <th className="border border-[#C4C0B8] px-5 py-3.5">Pesanan</th>
+              <th className="border border-[#C4C0B8] px-4 py-3.5">Pembeli</th>
+              <th className="border border-[#C4C0B8] px-4 py-3.5">Menu</th>
+              <th className="border border-[#C4C0B8] px-4 py-3.5">Kode Tiket</th>
+              <th className="border border-[#C4C0B8] px-4 py-3.5">Tunai</th>
+              <th className="border border-[#C4C0B8] px-4 py-3.5">Status</th>
+              <th className="border border-[#C4C0B8] px-5 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody>
             {pesananTampil.map((p) => (
-              <tr key={p.id} className="border-t border-cream hover:bg-cream/60">
-                <td className="px-5 py-3.5">
+              <tr key={p.id} className="hover:bg-cream/60">
+                <td className="border border-[#C4C0B8] px-5 py-3.5">
                   <Link
                     to={`/orders/${encodeURIComponent(p.id)}`}
                     className="font-bold text-ink hover:text-primary hover:underline"
@@ -181,28 +181,28 @@ export default function Orders() {
                   </Link>
                   <p className="text-[11px] text-ink-soft">{p.tanggal}</p>
                 </td>
-                <td className="px-4 py-3.5 text-ink-soft">{p.pembeli}</td>
-                <td className="px-4 py-3.5 text-ink-soft">
+                <td className="border border-[#C4C0B8] px-4 py-3.5 text-ink-soft">{p.pembeli}</td>
+                <td className="border border-[#C4C0B8] px-4 py-3.5 text-ink-soft">
                   {p.produk} <span className="font-bold">×{p.jumlah}</span>
                 </td>
-                <td className="px-4 py-3.5 font-semibold text-ink-soft">
+                <td className="border border-[#C4C0B8] px-4 py-3.5 font-semibold text-ink-soft">
                   {p.status === "Selesai" && p.kodeTiket !== "-"
                     ? p.kodeTiket
                     : p.status === "Siap Diambil"
                     ? "Dipegang pembeli"
                     : "-"}
                 </td>
-                <td className="px-4 py-3.5 font-bold text-ink">
+                <td className="border border-[#C4C0B8] px-4 py-3.5 font-bold text-ink">
                   {formatRupiah(p.total)}
                 </td>
-                <td className="px-4 py-3.5">
+                <td className="border border-[#C4C0B8] px-4 py-3.5">
                   <span
                     className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 ${warnaStatus(p.status)}`}
                   >
                     {p.status}
                   </span>
                 </td>
-                <td className="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                <td className="border border-[#C4C0B8] px-5 py-3.5 text-right whitespace-nowrap space-x-2">
                   {p.status === "Menunggu Konfirmasi" && (
                     <button
                       type="button"
@@ -239,7 +239,7 @@ export default function Orders() {
             ))}
             {pesananTampil.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-5 py-10 text-center text-ink-soft">
+                <td colSpan={7} className="border border-[#C4C0B8] px-5 py-10 text-center text-ink-soft">
                   Tidak ada pesanan pada filter ini.
                 </td>
               </tr>
