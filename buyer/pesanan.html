@@ -192,6 +192,11 @@
       };
     }
 
+    const REPORTED_KEY = "sajiva_reported_orders_v1";
+    const REVIEWED_KEY = "sajiva_reviewed_orders_v1";
+    function getDoneSet(key) { try { const a = JSON.parse(localStorage.getItem(key) || "[]"); return new Set(Array.isArray(a) ? a.map(String) : []); } catch { return new Set(); } }
+    function markDone(key, id) { if (!id) return; const s = getDoneSet(key); s.add(String(id)); try { localStorage.setItem(key, JSON.stringify([...s])); } catch {} }
+
     function renderOrders() {
       const all = SajivaData.getOrders();
       const list = currentFilter === "Semua" ? all : all.filter(o => o.status === currentFilter);
@@ -232,10 +237,18 @@
                   <button type="button" class="btn-outline" onclick="openDetail('${o.id}')">Detail</button>
                   <button type="button" class="btn-danger" onclick="openCancel('${o.id}')">Batalkan</button>
                 ` : ""}
-                ${o.status === "Selesai" ? `
-                  <button type="button" class="btn-outline" onclick="openReportModal('${o.id}')">Laporkan</button>
-                  <button type="button" class="btn-primary" onclick="openReview('${o.id}')">★ Beri Ulasan</button>
-                ` : ""}
+                ${(() => {
+                  if (o.status !== "Selesai") return "";
+                  const isRep = getDoneSet(REPORTED_KEY).has(String(o.id));
+                  const isRev = getDoneSet(REVIEWED_KEY).has(String(o.id));
+                  const repBtn = isRep
+                    ? `<button type="button" class="btn-outline" disabled style="opacity:0.55; cursor:not-allowed;">✓ Sudah Dilaporkan</button>`
+                    : `<button type="button" class="btn-outline" onclick="openReportModal('${o.id}')">Laporkan</button>`;
+                  const revBtn = isRev
+                    ? `<button type="button" class="btn-primary" disabled style="opacity:0.55; cursor:not-allowed; background:#9CA3AF; border-color:#9CA3AF;">✓ Sudah Diulas</button>`
+                    : `<button type="button" class="btn-primary" onclick="openReview('${o.id}')">★ Beri Ulasan</button>`;
+                  return repBtn + revBtn;
+                })()}
                 ${o.status === "Dibatalkan" ? `
                   <button type="button" class="btn-outline" onclick="openDetail('${o.id}')">Detail</button>
                 ` : ""}
@@ -352,6 +365,7 @@
     }
 
     function openReview(orderId) {
+      if (getDoneSet(REVIEWED_KEY).has(String(orderId))) return;
       const o = SajivaData.getOrders().find(x => x.id === orderId);
       if (!o) return;
       currentReviewOrder = o;
@@ -368,6 +382,7 @@
     let currentReportOrder = null;
 
     function openReportModal(orderId) {
+      if (getDoneSet(REPORTED_KEY).has(String(orderId))) return;
       currentReportOrder = SajivaData.getOrders().find(x => x.id === orderId) || null;
       openModal("modalReport");
     }
@@ -390,6 +405,11 @@
       closeModal("modalReport");
       e.target.reset();
       currentReportOrder = null;
+      if (currentReportOrder) markDone(REPORTED_KEY, currentReportOrder.id);
+      closeModal("modalReport");
+      e.target.reset();
+      currentReportOrder = null;
+      renderOrders();
       Toast.show("Laporan masalah berhasil dikirim untuk ditinjau.", "success");
     });
 
@@ -414,6 +434,8 @@
       }
       closeModal("modalReview");
       e.target.reset();
+      if (currentReviewOrder) markDone(REVIEWED_KEY, currentReviewOrder.id);
+      renderOrders();
       Toast.show(`Terima kasih! Ulasan untuk ${currentReviewOrder ? currentReviewOrder.store : 'toko'} berhasil disimpan.`, "success");
       currentReviewOrder = null;
     });
