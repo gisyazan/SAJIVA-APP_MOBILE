@@ -128,34 +128,34 @@ export default function Reports() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 [&>*]:min-w-0 [&>*]:p-3.5 sm:[&>*]:p-5">
         <div className="bg-white rounded-2xl p-5 border border-neutral-soft">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-ink-soft">
             Total Pendapatan
           </p>
-          <p className="text-2xl font-extrabold text-primary mt-1">
+          <p className="text-[17px] sm:text-2xl font-extrabold text-primary leading-snug mt-1 break-words">
             {formatRupiah(totalPendapatan)}
           </p>
         </div>
         <div className="bg-white rounded-2xl p-5 border border-neutral-soft">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-ink-soft">
             Porsi Terselamatkan
           </p>
-          <p className="text-2xl font-extrabold text-ink mt-1">
+          <p className="text-[17px] sm:text-2xl font-extrabold text-ink leading-snug mt-1 break-words">
             {totalTerjual} Porsi
           </p>
         </div>
         <div className="bg-white rounded-2xl p-5 border border-neutral-soft">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-ink-soft">
             Menu Terlaris
           </p>
-          <p className="text-xl font-extrabold text-ink mt-1 truncate">
+          <p className="text-[17px] sm:text-2xl font-extrabold text-ink leading-snug mt-1 break-words">
             {produkTerlaris ? produkTerlaris.nama : "Belum ada transaksi"}
           </p>
         </div>
         <div className="bg-white rounded-2xl p-5 border border-neutral-soft">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-ink-soft">
             Rating Toko
           </p>
-          <p className="text-2xl font-extrabold text-ink mt-1">
+          <p className="text-[17px] sm:text-2xl font-extrabold text-ink leading-snug mt-1 break-words">
             {avgRating ? `${avgRating} ★` : "Belum ada"}
           </p>
           <p className="text-xs text-ink-soft mt-0.5">
