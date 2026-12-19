@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Profil Saya — SAJIVA</title>
+  <link rel="preconnect" href="https://yaemtuabiwgnzgimsoda.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/account.css">
+  <script>document.documentElement.classList.add("sajiva-preload");</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <!-- SAJIVA PWA -->
+  <meta name="theme-color" content="#E05A2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAJIVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile-pwa.css">
+</head>
+<body class="has-sajiva-bottom-nav">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="logo">SAJIVA<span>.</span></a>
+      <div class="nav-right-cluster">
+        <button type="button" id="navCartBtn" class="nav-cart-btn" title="Keranjang Saya" aria-label="Buka Keranjang" onclick="CartUI.openModal()">
+          <img src="assets/img/chart%20nothing.png" class="nav-cart-icon" alt="Keranjang">
+          <span class="cart-badge" id="navCartBadge" style="display: none;"></span>
+        </button>
+        <div class="nav-actions" id="nav-guest">
+          <a href="login.html" class="btn-outline">Masuk</a>
+          <a href="register.html" class="btn-primary">Daftar</a>
+        </div>
+        <div class="nav-actions" id="nav-user" style="display: none;">
+          <a href="index.html" class="nav-link">Beranda</a>
+          <a href="katalog.html" class="nav-link">Katalog</a>
+          <a href="pesanan.html" class="nav-link">Pesanan Saya</a>
+          <a href="profil.html" class="avatar" id="nav-avatar">SJ</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <script>(function(){try{var c=JSON.parse(localStorage.getItem("sajiva_cart_v2")||"null");var n=c&&Array.isArray(c.items)?c.items.reduce(function(s,i){return s+(parseInt(i.qty,10)||0);},0):0;var b=document.getElementById("navCartBadge");if(b){b.textContent=n>0?String(n):"";b.style.display=n>0?"inline-flex":"none";}var l=localStorage.getItem("sajiva_logged_in")==="true";var u=l?JSON.parse(localStorage.getItem("sajiva_user")||"null"):null;var g=document.getElementById("nav-guest"),nu=document.getElementById("nav-user"),btn=document.getElementById("navCartBtn"),av=document.getElementById("nav-avatar");if(l&&u&&g&&nu){g.style.display="none";nu.style.display="flex";if(av)av.textContent=u.initials||"SJ";if(btn&&av&&av.parentNode===nu)nu.insertBefore(btn,av);}}catch(e){}})();</script>
+
+  <main class="container">
+    <div id="guestState" class="state-card" style="display:none;">
+      <h2 style="font-size:20px; font-weight:800;">Anda Belum Masuk</h2>
+      <p style="font-size:13px; color:var(--color-text-muted); margin:10px 0 20px;">
+        Silakan masuk terlebih dahulu untuk melihat dan mengelola profil akun SAJIVA Anda.
+      </p>
+      <a href="login.html" class="btn-primary btn-full">Masuk ke Akun</a>
+    </div>
+
+    <div class="profile-layout" id="profileLayout">
+      <!-- Backdrop Drawer Mobile -->
+      <div class="drawer-backdrop" id="profileDrawerBackdrop" onclick="closeProfileDrawer()"></div>
+
+      <!-- Sidebar Desktop / Slide-out Drawer Mobile -->
+      <aside class="profile-sidebar" id="profileDrawer">
+        <div class="drawer-close-row">
+          <span style="font-size:13px; font-weight:800; color:var(--color-text-muted);">Menu Profil</span>
+          <button type="button" class="modal-close" onclick="closeProfileDrawer()" aria-label="Tutup Menu">✕</button>
+        </div>
+
+        <div class="profile-user-header">
+          <div class="profile-avatar-lg" id="pfAvatar">SJ</div>
+          <div class="profile-user-meta">
+            <h2 id="pfName">-</h2>
+            <p class="profile-role-badge" id="pfRoleLabel">Akun Pembeli</p>
+            <p class="profile-email-sub" id="pfEmailSub">-</p>
+          </div>
+        </div>
+
+        <nav class="side-menu" aria-label="Navigasi Profil">
+          <button type="button" class="side-btn active" id="btnViewProfile" onclick="switchProfileTab('view')">Profil Saya</button>
+          <button type="button" class="side-btn" id="btnEditProfile" onclick="switchProfileTab('edit')">Edit Profil</button>
+          <a href="pesanan.html" class="side-btn">Riwayat Pesanan</a>
+          <button type="button" class="side-btn" id="btnSettings" onclick="switchProfileTab('settings')">Pengaturan</button>
+          <button type="button" class="side-btn logout" onclick="closeProfileDrawer(); Auth.logout();">Keluar Akun</button>
+        </nav>
+      </aside>
+
+      <section class="profile-main-col">
+        <!-- Mobile Top Bar Profil + Tombol Ikon Menu Drawer -->
+        <div class="mobile-profile-topbar">
+          <div>
+            <h1 class="mobile-profile-heading" id="mobileTabHeading">Profil Saya</h1>
+          </div>
+          <button type="button" class="profile-menu-btn" id="profileDrawerOpenBtn" onclick="openProfileDrawer()" aria-label="Buka Menu Profil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+
+        <!-- Ringkasan User Mobile (tampil di layar <= 768px karena sidebar jadi drawer) -->
+        <div class="mobile-profile-hero" id="mobileProfileHero">
+          <div class="profile-avatar-lg" id="mpfAvatar">SJ</div>
+          <div class="profile-user-meta" style="flex:1; min-width:0;">
+            <h2 id="mpfName">-</h2>
+            <p class="profile-role-badge" id="mpfRoleLabel">Akun Pembeli</p>
+            <p class="profile-email-sub" id="mpfEmailSub">-</p>
+          </div>
+        </div>
+
+        <div id="tabView">
+          <div class="impact-grid">
+            <div class="impact-card">
+              <div class="impact-label" id="impactLabel1">MAKANAN DISELAMATKAN</div>
+              <div class="impact-val" id="impactVal1">14 Porsi</div>
+              <div class="impact-sub" id="impactSub1">Dari pesanan selesai</div>
+            </div>
+            <div class="impact-card">
+              <div class="impact-label" id="impactLabel2">PENGELUARAN DIHEMAT</div>
+              <div class="impact-val" style="color:var(--color-primary);" id="impactVal2">Rp 168.000</div>
+              <div class="impact-sub" id="impactSub2">Total selisih harga surplus</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 id="infoTitle">Informasi Akun Pembeli</h3>
+            <div class="summary-row"><span>Nama Lengkap</span><strong id="infoName">-</strong></div>
+            <div class="summary-row" id="rowStore" style="display:none;"><span>Nama Toko</span><strong id="infoStore">-</strong></div>
+            <div class="summary-row"><span>Nomor HP</span><strong id="infoPhone">-</strong></div>
+            <div class="summary-row"><span>Email</span><strong id="infoEmail">-</strong></div>
+            <div class="summary-row"><span>Wilayah</span><strong id="infoLoc">-</strong></div>
+            <div class="summary-row" id="rowHours" style="display:none;"><span>Jam Operasional</span><strong id="infoHours">-</strong></div>
+            <div id="sellerDashCta" style="display:none; margin-top:16px;">
+              <a href="seller/index.html" class="btn-primary btn-full-mobile">Buka Dashboard Mitra Toko →</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="tabEdit" style="display:none;">
+          <div class="panel-card">
+            <h3>Perbarui Data Diri</h3>
+            <form id="editProfileForm" novalidate>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Nama Lengkap</label>
+                  <input type="text" class="form-input" id="editName" placeholder="Nama lengkap Anda">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nomor HP</label>
+                  <input type="tel" class="form-input" id="editPhone" placeholder="0812-3456-7890">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Akun</label>
+                <input type="email" class="form-input" id="editEmailView" placeholder="example@email.com" readonly style="background:var(--color-surface); color:var(--color-text-muted);">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Wilayah / Alamat Default</label>
+                <input type="text" class="form-input" id="editLoc" placeholder="Kota atau kecamatan Anda">
+              </div>
+              <button type="submit" class="btn-primary btn-full-mobile">Simpan Perubahan</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="tabSettings" style="display:none;">
+          <div class="panel-card">
+            <h3>Keamanan &amp; Kata Sandi</h3>
+            <form id="passForm" novalidate>
+              <div class="form-group">
+                <label class="form-label">Password Lama</label>
+                <input type="password" class="form-input" id="oldPass" placeholder="Masukkan password saat ini">
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Password Baru</label>
+                  <input type="password" class="form-input" id="newPass" placeholder="Min. 8 karakter">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Konfirmasi Password</label>
+                  <input type="password" class="form-input" id="confirmNewPass" placeholder="Ulangi password baru">
+                </div>
+              </div>
+              <button type="submit" class="btn-primary btn-full-mobile">Ubah Kata Sandi</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h3>Preferensi Akun</h3>
+            <div class="summary-row" style="align-items:center;">
+              <span>Notifikasi Pengambilan Surplus</span>
+              <strong style="color:var(--color-success);">Aktif</strong>
+            </div>
+            <div class="summary-row" style="align-items:center;">
+              <span>Lokasi Pencarian Tersimpan</span>
+              <strong id="prefLocation">-</strong>
+            </div>
+            <button type="button" class="btn-outline" style="margin-top:10px; color:var(--color-danger); border-color:#FECACA;" onclick="Auth.logout()">Keluar Akun</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function openProfileDrawer() {
+      document.getElementById("profileDrawer")?.classList.add("drawer-open");
+      document.getElementById("profileDrawerBackdrop")?.classList.add("open");
+    }
+
+    function closeProfileDrawer() {
+      document.getElementById("profileDrawer")?.classList.remove("drawer-open");
+      document.getElementById("profileDrawerBackdrop")?.classList.remove("open");
+    }
+
+    function renderProfile() {
+      if (!Auth.isLoggedIn()) {
+        document.getElementById("profileLayout").style.display = "none";
+        document.getElementById("guestState").style.display = "block";
+        return;
+      }
+
+      document.getElementById("profileLayout").style.display = "";
+      document.getElementById("guestState").style.display = "none";
+
+      const user = Auth.getUser();
+      const isSeller = user.role === "seller";
+      const displayName = isSeller && user.storeName ? user.storeName : user.name;
+      const roleLabel = isSeller ? "Mitra Penjual" : "Akun Pembeli";
+
+      document.getElementById("pfName").textContent = displayName;
+      document.getElementById("pfAvatar").textContent = user.initials;
+      document.getElementById("pfRoleLabel").textContent = roleLabel;
+      document.getElementById("pfEmailSub").textContent = user.email || "";
+
+      document.getElementById("mpfName").textContent = displayName;
+      document.getElementById("mpfAvatar").textContent = user.initials;
+      document.getElementById("mpfRoleLabel").textContent = roleLabel;
+      document.getElementById("mpfEmailSub").textContent = user.email || "";
+
+      document.getElementById("infoTitle").textContent = isSeller ? "Informasi Mitra Toko" : "Informasi Akun Pembeli";
+      document.getElementById("infoName").textContent = user.name;
+      document.getElementById("infoPhone").textContent = user.phone || "-";
+      document.getElementById("infoEmail").textContent = user.email;
+      document.getElementById("infoLoc").textContent = user.location || "Bandung, Jawa Barat";
+      document.getElementById("prefLocation").textContent = LocationPicker.getLocationObj().name;
+
+      document.getElementById("rowStore").style.display = isSeller ? "flex" : "none";
+      document.getElementById("rowHours").style.display = isSeller ? "flex" : "none";
+      const dashCta = document.getElementById("sellerDashCta");
+      if (dashCta) dashCta.style.display = isSeller ? "block" : "none";
+      if (isSeller) {
+        document.getElementById("infoStore").textContent = user.storeName || "-";
+        document.getElementById("infoHours").textContent = user.hours || "07.00 - 20.00 WIB";
+        document.getElementById("impactLabel1").textContent = "PORSI SURPLUS TERJUAL";
+        document.getElementById("impactVal1").textContent = "38 Porsi";
+        document.getElementById("impactSub1").textContent = "Porsi terselamatkan toko";
+        document.getElementById("impactLabel2").textContent = "KOMISI PLATFORM";
+        document.getElementById("impactVal2").textContent = "0% (Gratis)";
+        document.getElementById("impactSub2").textContent = "Bayar tunai langsung di toko";
+      }
+
+      document.getElementById("editName").value = user.name || "";
+      document.getElementById("editPhone").value = user.phone || "";
+      document.getElementById("editEmailView").value = user.email || "";
+      document.getElementById("editLoc").value = user.location || "";
+    }
+
+    function switchProfileTab(tab) {
+      const isView = tab === "view";
+      const isEdit = tab === "edit";
+      const isSettings = tab === "settings";
+
+      document.getElementById("tabView").style.display = isView ? "block" : "none";
+      document.getElementById("tabEdit").style.display = isEdit ? "block" : "none";
+      document.getElementById("tabSettings").style.display = isSettings ? "block" : "none";
+
+      document.getElementById("mobileProfileHero").style.display = isView ? "" : "none";
+      document.getElementById("mobileTabHeading").textContent =
+        isEdit ? "Edit Profil" : isSettings ? "Pengaturan" : "Profil Saya";
+
+      document.getElementById("btnViewProfile").classList.toggle("active", isView);
+      document.getElementById("btnEditProfile").classList.toggle("active", isEdit);
+      document.getElementById("btnSettings").classList.toggle("active", isSettings);
+
+      closeProfileDrawer();
+    }
+
+    document.getElementById("editProfileForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const res = await Auth.updateProfile({
+        name: document.getElementById("editName").value,
+        phone: document.getElementById("editPhone").value,
+        location: document.getElementById("editLoc").value
+      });
+      if (!res.ok) {
+        Toast.show(res.message, "error");
+        return;
+      }
+      Auth.renderNavbar();
+      renderProfile();
+      switchProfileTab("view");
+      Toast.show("Data profil berhasil diperbarui!", "success");
+    });
+
+    document.getElementById("passForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const res = await Auth.changePassword(
+        document.getElementById("oldPass").value,
+        document.getElementById("newPass").value,
+        document.getElementById("confirmNewPass").value
+      );
+      if (!res.ok) {
+        Toast.show(res.message, "error");
+        return;
+      }
+      e.target.reset();
+      Toast.show("Kata sandi akun berhasil diubah!", "success");
+    });
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      renderProfile();
+      await Auth.initSession();
+      if (Auth.isLoggedIn()) {
+        await Auth.refreshProfile();
+        if (window.SajivaData && typeof SajivaData.syncMyOrdersFromSupabase === "function") {
+          await SajivaData.syncMyOrdersFromSupabase();
+        }
+      }
+      renderProfile();
+    });
+  </script>
+
+  <!-- SAJIVA Mobile Bottom Nav -->
+  <nav class="sajiva-bottom-nav" aria-label="Navigasi Mobile">
+    <a href="index.html" aria-label="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></svg><span>Beranda</span></a>
+    <a href="katalog.html" aria-label="Katalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg><span>Katalog</span></a>
+    <a href="pesanan.html" aria-label="Pesanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>Pesanan</span></a>
+    <a href="profil.html" class="active" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 14.2-4 16 0" /></svg><span>Profil</span></a>
+  </nav>
+</body>
+</html>

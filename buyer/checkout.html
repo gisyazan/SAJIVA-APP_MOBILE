@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ringkasan Pesanan — SAJIVA</title>
+  <link rel="preconnect" href="https://yaemtuabiwgnzgimsoda.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <!-- SAJIVA PWA -->
+  <meta name="theme-color" content="#E05A2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAJIVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile-pwa.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="logo">SAJIVA<span>.</span></a>
+      <div class="nav-right-cluster">
+        <button type="button" id="navCartBtn" class="nav-cart-btn" title="Keranjang Saya" aria-label="Buka Keranjang" onclick="CartUI.openModal()">
+          <img src="assets/img/chart%20nothing.png" class="nav-cart-icon" alt="Keranjang">
+          <span class="cart-badge" id="navCartBadge" style="display: none;"></span>
+        </button>
+        <div class="nav-actions" id="nav-guest">
+          <a href="login.html" class="btn-outline">Masuk</a>
+          <a href="register.html" class="btn-primary">Daftar</a>
+        </div>
+        <div class="nav-actions" id="nav-user" style="display: none;">
+          <a href="index.html" class="nav-link">Beranda</a>
+          <a href="katalog.html" class="nav-link">Katalog</a>
+          <a href="pesanan.html" class="nav-link active">Pesanan Saya</a>
+          <a href="profil.html" class="avatar" id="nav-avatar">SJ</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <script>(function(){try{var c=JSON.parse(localStorage.getItem("sajiva_cart_v2")||"null");var n=c&&Array.isArray(c.items)?c.items.reduce(function(s,i){return s+(parseInt(i.qty,10)||0);},0):0;var b=document.getElementById("navCartBadge");if(b){b.textContent=n>0?String(n):"";b.style.display=n>0?"inline-flex":"none";}var l=localStorage.getItem("sajiva_logged_in")==="true";var u=l?JSON.parse(localStorage.getItem("sajiva_user")||"null"):null;var g=document.getElementById("nav-guest"),nu=document.getElementById("nav-user"),btn=document.getElementById("navCartBtn"),av=document.getElementById("nav-avatar");if(l&&u&&g&&nu){g.style.display="none";nu.style.display="flex";if(av)av.textContent=u.initials||"SJ";if(btn&&av&&av.parentNode===nu)nu.insertBefore(btn,av);}}catch(e){}})();</script>
+
+  <main class="container">
+    <div id="stepCheckout">
+      <h1 style="font-size:24px; font-weight:800; padding-top:24px;">Ringkasan Pesanan</h1>
+      <div class="checkout-grid">
+        <div style="min-width:0;">
+          <div class="panel-card">
+            <h3>1. Lokasi & Jadwal Pengambilan</h3>
+            <div style="font-weight:800; font-size:15px;" id="coStore">Warung Bu Sri</div>
+            <div style="font-size:13px; color:var(--color-text-muted); margin-top:4px;" id="coAddress">Jl. Pendidikan No. 14, Bandung</div>
+            <div class="food-time" style="margin-top:10px;" id="coTime">Hari ini: 18.00 - 20.00 WIB</div>
+            <div id="coMiniMap" class="store-mini-map"></div>
+            <div class="map-link-row">
+              <span style="font-size:11px; color:var(--color-text-muted);" id="coDistanceLabel">Jarak: -</span>
+              <a href="#" target="_blank" rel="noopener" id="coGmapsLink" class="map-pill-btn"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Petunjuk Arah ↗</span></a>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>2. Item Pesanan</h3>
+            <div id="coItemsList"></div>
+            <div class="form-group" style="margin-bottom:0; margin-top:12px;">
+              <label class="form-label">Catatan untuk Penjual (Opsional)</label>
+              <input type="text" class="form-input" id="coNotes" placeholder="Contoh: Sambal dipisah ya Bu, terima kasih">
+            </div>
+          </div>
+
+          <div class="info-box-warn">
+            <div style="font-size:13px; font-weight:800; color:var(--color-primary);">Ketentuan Pembayaran Langsung di Tempat</div>
+            <p style="font-size:12px; color:var(--color-text-muted); margin-top:4px;">
+              Pembayaran dilakukan secara langsung kepada Penjual ketika Anda mengambil makanan di toko. Sistem menerbitkan kode pengambilan unik (SJV-) setelah Penjual menyetujui pesanan.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Ringkasan Biaya</h3>
+          <div class="summary-row"><span>Identitas Pemesan</span><strong id="coUser">-</strong></div>
+          <div class="summary-row"><span>Nomor HP</span><strong id="coPhone">-</strong></div>
+          <hr style="border:none; border-top:1px solid var(--color-border); margin:12px 0;">
+          <div id="coCostBreakdown"></div>
+          <div class="summary-row"><span>Total Hemat</span><strong style="color:var(--color-success);" id="coSaveVal">- Rp 0</strong></div>
+          <div class="summary-total">
+            <span>Total Bayar di Tempat</span>
+            <span style="color:var(--color-primary);" id="coTotalVal">Rp 0</span>
+          </div>
+          <button type="button" class="btn-primary btn-full" id="submitOrderBtn" style="margin-top:18px;" onclick="submitOrder()">Ajukan Pesanan</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stepOutOfStock" style="display:none;">
+      <div class="state-card">
+        <div style="width:56px; height:56px; border-radius:50%; background:#FEE2E2; color:var(--color-danger); display:inline-flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; margin-bottom:14px;">!</div>
+        <h2 style="font-size:22px; font-weight:800; color:var(--color-danger);">Maaf, Stok Tidak Mencukupi</h2>
+        <p style="font-size:13px; color:var(--color-text-muted); margin:10px 0 22px;" id="outStockDesc">
+          Stok makanan surplus yang Anda pilih sudah habis atau tidak mencukupi jumlah pesanan.
+        </p>
+        <button type="button" class="btn-primary btn-full" disabled style="margin-bottom:10px; opacity:0.55; cursor:not-allowed;">Pesan Dinonaktifkan</button>
+        <a href="katalog.html" class="btn-outline" style="display:block; padding:12px;">Kembali ke Katalog</a>
+      </div>
+    </div>
+
+    <div id="stepSuccess" style="display:none;">
+      <div class="state-card">
+        <div style="width:56px; height:56px; border-radius:50%; background:var(--color-primary-soft); color:var(--color-primary); display:inline-flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; margin-bottom:14px;">✓</div>
+        <h2 style="font-size:22px; font-weight:800;">Pesanan Berhasil Diajukan</h2>
+        <span class="pill-soft" style="display:inline-block; margin:10px 0 14px;">Status: Menunggu Konfirmasi Penjual</span>
+        <p style="font-size:13px; color:var(--color-text-muted); margin-bottom:22px;" id="successDesc"></p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="btn-primary btn-full" onclick="showTicket()">Simulasi Disetujui Penjual → Lihat Tiket</button>
+          <a href="pesanan.html" class="btn-outline" style="padding:12px;">Lihat Riwayat Pesanan</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="stepTicket" style="display:none;">
+      <div class="state-card">
+        <div class="logo" style="font-size:20px;">SAJIVA<span>.</span></div>
+        <div style="font-size:11px; font-weight:700; color:var(--color-text-muted); letter-spacing:0.06em; margin-top:4px;">TIKET PENGAMBILAN SURPLUS</div>
+        <span class="pill-soft" style="display:inline-block; margin-top:12px;">SIAP DIAMBIL</span>
+
+        <div class="ticket-code-box">
+          <div style="font-size:11px; font-weight:700; color:var(--color-text-muted);">KODE &amp; QR PENGAMBILAN UNIK</div>
+          <div id="ticketQrBox" style="display:flex; justify-content:center; margin:12px 0;"></div>
+          <div class="ticket-code" id="ticketCode">SJV-8492-XK</div>
+          <div style="font-size:11px; color:var(--color-text-muted); margin-top:4px;">Tunjukkan QR atau kode ini kepada Penjual untuk divalidasi saat pengambilan</div>
+        </div>
+
+        <div style="text-align:left; margin-top:16px;">
+          <div class="summary-row"><span>Pesanan</span><strong id="tkItem"></strong></div>
+          <div class="summary-row"><span>Toko</span><strong id="tkStore"></strong></div>
+          <div class="summary-row"><span>Alamat</span><strong id="tkAddr"></strong></div>
+          <div class="summary-row"><span>Batas Pengambilan</span><strong id="tkTime"></strong></div>
+          <div class="summary-total">
+            <span>Bayar Tunai di Tempat</span>
+            <span style="color:var(--color-primary);" id="tkTotal"></span>
+          </div>
+        </div>
+
+        <a href="pesanan.html" class="btn-outline" style="display:block; margin-top:20px; padding:12px;">Ke Riwayat Pesanan</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const fromCart = params.get("from") === "cart";
+    let user = null;
+    let orderItems = [];
+    let primaryFood = null;
+    let createdOrderIds = [];
+    function generateTicketCode() {
+      const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const suffix = letters[Math.floor(Math.random() * letters.length)] + letters[Math.floor(Math.random() * letters.length)];
+      return "SJV-" + Math.floor(1000 + Math.random() * 9000) + "-" + suffix;
+    }
+    let ticketCode = generateTicketCode();
+
+    function renderQrInto(containerId, code) {
+      const box = document.getElementById(containerId);
+      if (!box || !code || code === "-") return;
+      box.innerHTML = "";
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        const canvas = document.createElement("canvas");
+        window.QRCode.toCanvas(canvas, code, { width: 168, margin: 1, color: { dark: "#1C1917", light: "#FFFFFF" } }, (err) => {
+          if (!err) {
+            canvas.style.borderRadius = "10px";
+            canvas.style.border = "1px solid var(--color-border)";
+            canvas.style.padding = "6px";
+            canvas.style.background = "#FFFFFF";
+            box.appendChild(canvas);
+          } else {
+            box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=${encodeURIComponent(code)}" alt="QR ${code}" width="168" height="168" style="border-radius:10px;border:1px solid var(--color-border);padding:6px;background:#fff;">`;
+          }
+        });
+      } else {
+        box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=${encodeURIComponent(code)}" alt="QR ${code}" width="168" height="168" style="border-radius:10px;border:1px solid var(--color-border);padding:6px;background:#fff;">`;
+      }
+    }
+
+    function showOutOfStockState(msg) {
+      document.getElementById("stepCheckout").style.display = "none";
+      document.getElementById("stepOutOfStock").style.display = "block";
+      document.getElementById("outStockDesc").textContent = msg;
+    }
+
+    function initCheckoutView() {
+      user = Auth.getUser();
+      if (fromCart) {
+        orderItems = SajivaData.getCartDetailed();
+      } else {
+        const foodId = params.get("id") || "1";
+        const qty = Math.max(1, parseInt(params.get("qty"), 10) || 1);
+        const single = SajivaData.getFoodById(foodId);
+        orderItems = single ? [{ food: single, qty }] : [];
+      }
+
+      primaryFood = orderItems[0]?.food || null;
+      const stockIssue = orderItems.find(it => !it.food || it.food.stock <= 0 || it.qty > it.food.stock);
+
+      if (orderItems.length === 0) {
+        showOutOfStockState("Keranjang atau item pesanan kosong. Silakan pilih menu dari katalog.");
+      } else if (stockIssue) {
+        const f = stockIssue.food;
+        showOutOfStockState(
+          !f || f.stock <= 0
+            ? `Maaf, stok untuk ${f ? f.name : 'menu ini'} sudah habis (0 porsi).`
+            : `Maaf, Anda memesan ${stockIssue.qty} porsi ${f.name}, sedangkan stok tersisa hanya ${f.stock} porsi.`
+        );
+      } else {
+        document.getElementById("stepCheckout").style.display = "block";
+        document.getElementById("stepOutOfStock").style.display = "none";
+        const storeNames = [...new Set(orderItems.map(i => i.food.store))];
+        const totalSubtotal = orderItems.reduce((s, i) => s + i.food.priceSurplus * i.qty, 0);
+        const totalSaved = orderItems.reduce((s, i) => s + (i.food.priceNormal - i.food.priceSurplus) * i.qty, 0);
+
+        document.getElementById("coStore").textContent = storeNames.length > 1
+          ? `${primaryFood.store} (+${storeNames.length - 1} toko lainnya)`
+          : primaryFood.store;
+        document.getElementById("coAddress").textContent = primaryFood.address || "Jl. Pendidikan No. 14, Bandung";
+        document.getElementById("coTime").textContent = "Hari ini: " + primaryFood.pickupTime + " WIB";
+        document.getElementById("coDistanceLabel").textContent = `Jarak dari titik Anda: ${primaryFood.distance}`;
+        document.getElementById("coGmapsLink").href = SajivaMap.googleMapsUrl(primaryFood.lat, primaryFood.lng, primaryFood.store);
+
+        document.getElementById("coItemsList").innerHTML = orderItems.map(({ food, qty }) => `
+          <div class="co-item-row">
+            <div class="co-item-left">
+              <img src="${food.img}" alt="${food.name}" class="co-item-thumb" loading="lazy" decoding="async">
+              <div style="min-width:0;">
+                <div style="font-weight:800; font-size:15px;">${food.name}</div>
+                <div style="font-size:12px; color:var(--color-text-muted);">${food.store} · ${formatRupiah(food.priceSurplus)}</div>
+              </div>
+            </div>
+            <div style="font-weight:800; color:var(--color-primary); white-space:nowrap;">${qty} porsi</div>
+          </div>
+        `).join("");
+
+        document.getElementById("coCostBreakdown").innerHTML = orderItems.map(({ food, qty }) => `
+          <div class="summary-row"><span>${qty}x ${food.name}</span><strong>${formatRupiah(food.priceSurplus * qty)}</strong></div>
+        `).join("");
+
+        document.getElementById("coUser").textContent = user ? user.name : "Tamu";
+        document.getElementById("coPhone").textContent = user ? (user.phone || "-") : "-";
+        document.getElementById("coSaveVal").textContent = "- " + formatRupiah(totalSaved);
+        document.getElementById("coTotalVal").textContent = formatRupiah(totalSubtotal);
+
+        SajivaMap.renderStoreMap("coMiniMap", primaryFood);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await Auth.initSession();
+      if (!Auth.isLoggedIn()) {
+        Toast.show("Silakan masuk terlebih dahulu untuk melanjutkan checkout.", "info");
+        setTimeout(() => window.location.href = "login.html", 850);
+        return;
+      }
+      initCheckoutView();
+      const res = await SajivaData.loadAll();
+      if (res && res.updated) {
+        initCheckoutView();
+      }
+      CartUI.updateBadge();
+    });
+
+    async function submitOrder() {
+      if (!Auth.isLoggedIn()) {
+        Toast.show("Silakan masuk terlebih dahulu.", "error");
+        setTimeout(() => window.location.href = "login.html", 850);
+        return;
+      }
+
+      // Validasi stok ulang sebelum mutasi
+      for (const item of orderItems) {
+        const latest = SajivaData.getFoodById(item.food.id);
+        if (!latest || latest.stock <= 0 || item.qty > latest.stock) {
+          Toast.show(`Maaf, stok ${item.food.name} tidak mencukupi.`, "error");
+          showOutOfStockState(`Stok ${item.food.name} tersisa ${latest ? latest.stock : 0} porsi.`);
+          return;
+        }
+      }
+
+      const submitBtn = document.getElementById("submitOrderBtn");
+      const origBtnText = submitBtn ? submitBtn.textContent : "Ajukan Pesanan";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Memproses...";
+      }
+
+      const notes = document.getElementById("coNotes").value.trim();
+      const todayLabel = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+      createdOrderIds = [];
+      let totalPortions = 0;
+      let totalAmount = 0;
+      let totalSaved = 0;
+      const lineItems = [];
+
+      for (const item of orderItems) {
+        totalPortions += item.qty;
+        totalAmount += item.food.priceSurplus * item.qty;
+        totalSaved += Math.max(0, (item.food.priceNormal - item.food.priceSurplus) * item.qty);
+        lineItems.push({
+          foodId: item.food.id,
+          foodName: item.food.name,
+          qty: item.qty,
+          priceNormal: item.food.priceNormal,
+          priceSurplus: item.food.priceSurplus,
+          img: item.food.img
+        });
+      }
+
+      const ordId = "#ORD-" + Math.floor(1000 + Math.random() * 9000);
+      createdOrderIds.push(ordId);
+      const summaryFoodName = lineItems.length > 1
+        ? `${lineItems[0].foodName} (+${lineItems.length - 1} menu)`
+        : lineItems[0].foodName;
+
+      const user = Auth.getUser();
+      const orderPayload = {
+        id: ordId,
+        storeId: primaryFood.storeId,
+        foodId: primaryFood.id,
+        foodName: summaryFoodName,
+        store: primaryFood.store,
+        buyerName: user ? (user.name || user.full_name || "Pembeli SAJIVA") : "Pembeli SAJIVA",
+        buyerPhone: user ? (user.phone || "-") : "-",
+        buyerEmail: user ? (user.email || "") : "",
+        address: primaryFood.address || "Bandung",
+        lat: primaryFood.lat,
+        lng: primaryFood.lng,
+        items: lineItems,
+        qty: totalPortions,
+        total: totalAmount,
+        savedAmount: totalSaved,
+        pickupTime: primaryFood.pickupTime,
+        notes,
+        ticketCode: "-",
+        status: "Menunggu Konfirmasi",
+        date: todayLabel,
+        emoji: primaryFood.emoji,
+        img: primaryFood.img
+      };
+
+      const sbRes = await SajivaData.submitOrderToSupabase(orderPayload);
+      if (sbRes.ok) {
+        // Berhasil disimpan ke Supabase (stok sudah berkurang lewat trigger DB)
+      } else if (sbRes.skipped) {
+        for (const item of orderItems) {
+          const res = SajivaData.reduceStock(item.food.id, item.qty);
+          if (!res.ok) {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
+            Toast.show(res.message, "error");
+            return;
+          }
+        }
+        SajivaData.createOrder(orderPayload);
+      } else {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
+        Toast.show(sbRes.message || "Gagal mengajukan pesanan.", "error");
+        return;
+      }
+
+      if (fromCart) {
+        SajivaData.clearCart();
+        CartUI.updateBadge();
+      }
+
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
+      document.getElementById("stepCheckout").style.display = "none";
+      document.getElementById("stepSuccess").style.display = "block";
+      document.getElementById("successDesc").textContent =
+        `Stok sebanyak ${totalPortions} porsi di ${primaryFood.store} telah diamankan. Tiket & QR pengambilan terbit setelah penjual menyetujui pesanan Anda.`;
+      Toast.show("Pesanan berhasil diajukan!", "success");
+    }
+
+    function showTicket() {
+      createdOrderIds.forEach(ordId => SajivaData.approveOrder(ordId, ticketCode));
+      const totalSubtotal = orderItems.reduce((s, i) => s + i.food.priceSurplus * i.qty, 0);
+      const summaryNames = orderItems.map(i => `${i.qty}x ${i.food.name}`).join(", ");
+      const stores = [...new Set(orderItems.map(i => i.food.store))].join(", ");
+
+      document.getElementById("stepSuccess").style.display = "none";
+      document.getElementById("stepTicket").style.display = "block";
+      document.getElementById("ticketCode").textContent = ticketCode;
+      renderQrInto("ticketQrBox", ticketCode);
+      document.getElementById("tkItem").textContent = summaryNames;
+      document.getElementById("tkStore").textContent = stores;
+      document.getElementById("tkAddr").textContent = primaryFood.address || "Jl. Pendidikan No. 14, Bandung";
+      document.getElementById("tkTime").textContent = `Hari ini, ${primaryFood.pickupTime} WIB`;
+      document.getElementById("tkTotal").textContent = formatRupiah(totalSubtotal);
+      Toast.show("Pesanan disetujui! QR dan kode tiket siap ditunjukkan.", "success");
+    }
+  </script>
+</body>
+</html>

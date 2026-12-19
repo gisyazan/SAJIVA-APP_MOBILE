@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Masuk — SAJIVA</title>
+  <link rel="preconnect" href="https://yaemtuabiwgnzgimsoda.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <!-- SAJIVA PWA -->
+  <meta name="theme-color" content="#E05A2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAJIVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile-pwa.css">
+</head>
+<body class="auth-page">
+  <div class="auth-banner" id="authBanner">
+    <div class="sphere-1"></div>
+    <div class="sphere-2"></div>
+
+    <div class="auth-left">
+      <a href="index.html" class="logo" style="color:#FFF; font-size:28px;">SAJIVA<span style="color:#FDE68A;">.</span></a>
+      <h1 id="bannerTitle">SELAMAT DATANG</h1>
+      <div class="sub-tag" id="bannerSub">MAKANAN SURPLUS LAYAK KONSUMSI</div>
+      <p id="bannerDesc">Temukan makanan enak dari kantin, warung, dan bakery terdekat dengan potongan harga hingga 50% menjelang jam tutup toko. Hemat pengeluaran sekaligus kurangi food waste.</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="role-switcher">
+        <button type="button" class="role-tab active" id="tabBuyer" onclick="switchRole('buyer')">Pembeli</button>
+        <button type="button" class="role-tab" id="tabSeller" onclick="switchRole('seller')">Penjual</button>
+      </div>
+
+      <h2 id="formTitle" style="font-size:24px; font-weight:800;">Masuk</h2>
+      <p id="formSub" style="font-size:13px; color:var(--color-text-muted); margin:4px 0 20px;">Masuk ke akun Pembeli SAJIVA Anda</p>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" id="emailLabel">Email</label>
+          <input type="email" class="form-input" id="emailInput" placeholder="example@email.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="passwordInput" placeholder="Masukkan password (min. 8 karakter)" autocomplete="current-password">
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--color-text-muted); margin-bottom:20px; gap:8px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--color-primary);"> Ingat saya</label>
+          <a href="forgot-password.html" style="color:var(--color-primary); font-weight:700;">Lupa Password?</a>
+        </div>
+        <button type="submit" class="btn-primary btn-full" id="submitBtn">Masuk</button>
+      </form>
+
+      <div class="auth-footer">
+        <span id="footerText">Belum punya akun?</span>
+        <a href="register.html" id="registerLink">Daftar Sekarang</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentRole = "buyer";
+
+    function switchRole(role) {
+      currentRole = role;
+      const banner = document.getElementById("authBanner");
+      const tabBuyer = document.getElementById("tabBuyer");
+      const tabSeller = document.getElementById("tabSeller");
+
+      if (role === "seller") {
+        banner.classList.add("seller-mode");
+        tabSeller.classList.add("active");
+        tabBuyer.classList.remove("active");
+        document.getElementById("bannerTitle").textContent = "PORTAL MITRA TOKO";
+        document.getElementById("bannerSub").textContent = "UBAH SISA PORSI JADI PEMASUKAN";
+        document.getElementById("bannerDesc").textContent = "Kelola etalase makanan surplus menjelang jam tutup, konfirmasi pesanan masuk, dan validasi kode pengambilan pembeli secara cepat.";
+        document.getElementById("formTitle").textContent = "Masuk sebagai Penjual";
+        document.getElementById("formSub").textContent = "Kelola stok makanan dan pesanan toko Anda";
+        document.getElementById("emailLabel").textContent = "Email Penjual";
+        document.getElementById("emailInput").placeholder = "example@email.com";
+        document.getElementById("submitBtn").textContent = "Masuk ke Dashboard Toko";
+        document.getElementById("footerText").textContent = "Belum terdaftar sebagai mitra?";
+        document.getElementById("registerLink").textContent = "Daftar Toko Baru";
+        document.getElementById("registerLink").href = "register.html?role=seller";
+      } else {
+        banner.classList.remove("seller-mode");
+        tabBuyer.classList.add("active");
+        tabSeller.classList.remove("active");
+        document.getElementById("bannerTitle").textContent = "SELAMAT DATANG";
+        document.getElementById("bannerSub").textContent = "MAKANAN SURPLUS LAYAK KONSUMSI";
+        document.getElementById("bannerDesc").textContent = "Temukan makanan enak dari kantin, warung, dan bakery terdekat dengan potongan harga hingga 50% menjelang jam tutup toko.";
+        document.getElementById("formTitle").textContent = "Masuk";
+        document.getElementById("formSub").textContent = "Masuk ke akun Pembeli SAJIVA Anda";
+        document.getElementById("emailLabel").textContent = "Email";
+        document.getElementById("emailInput").placeholder = "example@email.com";
+        document.getElementById("submitBtn").textContent = "Masuk";
+        document.getElementById("footerText").textContent = "Belum punya akun?";
+        document.getElementById("registerLink").textContent = "Daftar Sekarang";
+        document.getElementById("registerLink").href = "register.html";
+      }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("role") === "seller") switchRole("seller");
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value;
+      const password = document.getElementById("passwordInput").value;
+      const btn = document.getElementById("submitBtn");
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+
+      try {
+        const result = await Auth.loginWithCredentials(currentRole, email, password);
+        if (!result.ok) {
+          Toast.show(result.message || "Gagal masuk. Periksa kembali email dan password Anda.", "error");
+          return;
+        }
+
+        if (currentRole === "seller") {
+          Toast.show(`Selamat datang, ${result.user.storeName || result.user.name}! Mengalihkan ke Dashboard Toko...`, "success");
+          setTimeout(() => window.location.href = "seller/index.html", 800);
+        } else {
+          Toast.show(`Selamat datang, ${result.user.name}! Mengalihkan ke Beranda...`, "success");
+          setTimeout(() => window.location.href = "index.html", 800);
+        }
+      } catch (err) {
+        Toast.show(err?.message || "Terjadi kesalahan saat masuk. Silakan coba lagi.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    });
+  </script>
+</body>
+</html>

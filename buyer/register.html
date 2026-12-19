@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Daftar Akun — SAJIVA</title>
+  <link rel="preconnect" href="https://yaemtuabiwgnzgimsoda.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <!-- SAJIVA PWA -->
+  <meta name="theme-color" content="#E05A2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAJIVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile-pwa.css">
+</head>
+<body class="auth-page">
+  <div class="auth-banner" id="regBanner">
+    <div class="sphere-1"></div>
+    <div class="sphere-2"></div>
+
+    <div class="auth-left">
+      <a href="index.html" class="logo" style="color:#FFF; font-size:28px;">SAJIVA<span style="color:#FDE68A;">.</span></a>
+      <h1 id="regTitle">GABUNG BERSAMA KAMI</h1>
+      <div class="sub-tag" id="regSub">HEMAT SETIAP HARI, KURANGI FOOD WASTE</div>
+      <p id="regDesc">Daftar gratis sebagai Pembeli untuk memesan makanan surplus terdekat, dapatkan kode pengambilan unik, dan bayar langsung di tempat saat mengambil pesanan.</p>
+    </div>
+
+    <div class="auth-card" style="max-width:480px;">
+      <div class="role-switcher">
+        <button type="button" class="role-tab active" id="tabBuyer" onclick="switchRegRole('buyer')">Daftar Pembeli</button>
+        <button type="button" class="role-tab" id="tabSeller" onclick="switchRegRole('seller')">Daftar Toko</button>
+      </div>
+
+      <form id="buyerForm" novalidate>
+        <h2 style="font-size:22px; font-weight:800;">Daftar Akun Pembeli</h2>
+        <p style="font-size:12px; color:var(--color-text-muted); margin:4px 0 16px;">Lengkapi data diri untuk mulai memesan di SAJIVA</p>
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" class="form-input" id="buyerName" placeholder="Rani Nur Aeni">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="buyerEmail" placeholder="example@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor HP</label>
+            <input type="tel" class="form-input" id="buyerPhone" placeholder="0812-3456-7890">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="buyerPass" placeholder="Min. 8 karakter">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Konfirmasi Password</label>
+            <input type="password" class="form-input" id="buyerConfirmPass" placeholder="Ulangi password">
+          </div>
+        </div>
+        <button type="submit" class="btn-primary btn-full">Daftar Akun Pembeli</button>
+      </form>
+
+      <form id="sellerForm" style="display:none;" novalidate>
+        <h2 style="font-size:22px; font-weight:800;">Daftar Mitra Toko</h2>
+        <p style="font-size:12px; color:var(--color-text-muted); margin:4px 0 16px;">Lengkapi data pemilik dan profil singkat toko Anda</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Nama Pemilik</label>
+            <input type="text" class="form-input" id="sellerName" placeholder="Ibu Sri Rahayu">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor HP</label>
+            <input type="tel" class="form-input" id="sellerPhone" placeholder="0812-3456-7890">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" id="sellerEmail" placeholder="example@email.com">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="sellerPass" placeholder="Min. 8 karakter">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Konfirmasi Password</label>
+            <input type="password" class="form-input" id="sellerConfirmPass" placeholder="Ulangi password">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Nama Toko / Kantin</label>
+            <input type="text" class="form-input" id="sellerStore" placeholder="Warung Bu Sri">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Wilayah / Kecamatan</label>
+            <input type="text" class="form-input" id="sellerLoc" placeholder="Cibiru, Bandung">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Alamat Lengkap</label>
+            <input type="text" class="form-input" id="sellerAddr" placeholder="Jl. Pendidikan No. 14">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jam Operasional</label>
+            <input type="text" class="form-input" id="sellerHours" placeholder="07.00 - 20.00 WIB">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lokasi Toko di Peta</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" class="form-input" id="sellerMapLabel" value="Bandung, Jawa Barat" readonly style="flex:1; background:var(--color-bg-soft); font-size:12px;">
+            <button type="button" class="btn-outline" style="white-space:nowrap; padding:10px 14px; font-size:12px;" onclick="openSellerMapPicker()">Pilih di Peta</button>
+          </div>
+          <input type="hidden" id="sellerLat" value="-6.9308">
+          <input type="hidden" id="sellerLng" value="107.7168">
+        </div>
+        <button type="submit" class="btn-primary btn-full">Daftar & Buka Toko</button>
+      </form>
+
+      <div class="auth-footer">Sudah punya akun? <a href="login.html">Masuk di sini</a></div>
+    </div>
+  </div>
+
+  <script>
+    function switchRegRole(role) {
+      const banner = document.getElementById("regBanner");
+      const isSeller = role === "seller";
+      banner.classList.toggle("seller-mode", isSeller);
+      document.getElementById("tabSeller").classList.toggle("active", isSeller);
+      document.getElementById("tabBuyer").classList.toggle("active", !isSeller);
+      document.getElementById("buyerForm").style.display = isSeller ? "none" : "block";
+      document.getElementById("sellerForm").style.display = isSeller ? "block" : "none";
+
+      document.getElementById("regTitle").textContent = isSeller ? "BUKA TOKOMU DI SAJIVA" : "GABUNG BERSAMA KAMI";
+      document.getElementById("regSub").textContent = isSeller ? "TANPA POTONGAN PEMBAYARAN ONLINE" : "HEMAT SETIAP HARI, KURANGI FOOD WASTE";
+      document.getElementById("regDesc").textContent = isSeller
+        ? "Daftarkan kantin, warung makan, atau bakery Anda. Pembeli datang mengambil langsung ke lokasi toko dan membayar tunai di tempat."
+        : "Daftar gratis sebagai Pembeli untuk memesan makanan surplus terdekat, dapatkan kode pengambilan unik, dan bayar langsung di tempat saat mengambil pesanan.";
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("role") === "seller") switchRegRole("seller");
+
+    document.getElementById("buyerForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Mendaftarkan...";
+      try {
+        const res = await Auth.register({
+          role: "buyer",
+          name: document.getElementById("buyerName").value,
+          email: document.getElementById("buyerEmail").value,
+          phone: document.getElementById("buyerPhone").value,
+          password: document.getElementById("buyerPass").value,
+          confirmPassword: document.getElementById("buyerConfirmPass").value
+        });
+        if (!res.ok) {
+          Toast.show(res.message || "Pendaftaran gagal. Silakan periksa kembali data Anda.", "error");
+          return;
+        }
+        const msg = res.requiresVerification
+          ? "Registrasi berhasil! Cek email untuk verifikasi lalu masuk."
+          : "Registrasi Pembeli berhasil! Mengalihkan ke halaman Masuk...";
+        Toast.show(msg, "success");
+        setTimeout(() => window.location.href = "login.html", 1200);
+      } catch (err) {
+        Toast.show(err?.message || "Terjadi kendala saat mendaftar. Silakan coba lagi.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    });
+
+    function openSellerMapPicker() {
+      if (typeof LocationPicker !== "undefined" && LocationPicker.openMapModal) {
+        LocationPicker.openMapModal();
+      }
+    }
+
+    window.addEventListener("sajiva:locationChanged", e => {
+      const loc = e.detail;
+      if (!loc) return;
+      const locEl = document.getElementById("sellerLoc");
+      const latEl = document.getElementById("sellerLat");
+      const lngEl = document.getElementById("sellerLng");
+      const lblEl = document.getElementById("sellerMapLabel");
+      if (locEl && loc.name) locEl.value = loc.name;
+      if (latEl && typeof loc.lat === "number") latEl.value = String(loc.lat);
+      if (lngEl && typeof loc.lng === "number") lngEl.value = String(loc.lng);
+      if (lblEl && loc.name) {
+        lblEl.value = loc.name;
+      }
+    });
+
+    document.getElementById("sellerForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Mendaftarkan...";
+      try {
+        const latVal = parseFloat(document.getElementById("sellerLat").value);
+        const lngVal = parseFloat(document.getElementById("sellerLng").value);
+        const res = await Auth.register({
+          role: "seller",
+          name: document.getElementById("sellerName").value,
+          phone: document.getElementById("sellerPhone").value,
+          email: document.getElementById("sellerEmail").value,
+          password: document.getElementById("sellerPass").value,
+          confirmPassword: document.getElementById("sellerConfirmPass").value,
+          storeName: document.getElementById("sellerStore").value,
+          location: document.getElementById("sellerLoc").value,
+          address: document.getElementById("sellerAddr").value,
+          hours: document.getElementById("sellerHours").value,
+          latitude: Number.isFinite(latVal) ? latVal : null,
+          longitude: Number.isFinite(lngVal) ? lngVal : null
+        });
+        if (!res.ok) {
+          Toast.show(res.message || "Pendaftaran toko gagal. Silakan periksa data Anda.", "error");
+          return;
+        }
+        const msg = res.requiresVerification
+          ? "Registrasi Mitra Toko berhasil! Cek email untuk verifikasi lalu masuk."
+          : "Registrasi Mitra Toko berhasil! Mengalihkan ke halaman Masuk...";
+        Toast.show(msg, "success");
+        setTimeout(() => window.location.href = "login.html?role=seller", 1200);
+      } catch (err) {
+        Toast.show(err?.message || "Terjadi kendala saat mendaftar toko. Silakan coba lagi.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    });
+  </script>
+</body>
+</html>

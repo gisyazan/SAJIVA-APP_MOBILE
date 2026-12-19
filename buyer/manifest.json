@@ -1,0 +1,25 @@
+{
+  "name": "SAJIVA \u2014 Marketplace Makanan Surplus",
+  "short_name": "SAJIVA",
+  "description": "Selamatkan porsi layak konsumsi sebelum jam tutup, bayar langsung di tempat.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E05A2B",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

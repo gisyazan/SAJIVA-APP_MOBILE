@@ -1,0 +1,22 @@
+/* SAJIVA Design Tokens — Warm Terracotta & Charcoal */
+:root {
+  --color-primary: #E05A2B;
+  --color-primary-hover: #C84B1F;
+  --color-primary-soft: #FFF1EC;
+  --color-secondary: #F59E0B;
+  --color-bg-base: #FFFFFF;
+  --color-surface: #F8F7F4;
+  --color-border: #E7E5E0;
+  --color-border-strong: #D1CEC7;
+  --color-text-main: #1C1917;
+  --color-text-muted: #6B6560;
+  --color-success: #16A34A;
+  --color-danger: #DC2626;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
+  --shadow-md: 0 12px 32px rgba(28, 25, 23, 0.08);
+  --shadow-primary: 0 8px 20px rgba(224, 90, 43, 0.25);
+}

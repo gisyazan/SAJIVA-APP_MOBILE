@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Katalog Makanan Surplus — SAJIVA</title>
+  <link rel="preconnect" href="https://yaemtuabiwgnzgimsoda.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script>document.documentElement.classList.add("sajiva-preload");</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <!-- SAJIVA PWA -->
+  <meta name="theme-color" content="#E05A2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAJIVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile-pwa.css">
+</head>
+<body class="has-sajiva-bottom-nav">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="logo">SAJIVA<span>.</span></a>
+      <div class="nav-search">
+        <img src="assets/img/search.png" class="nav-search-icon" alt="">
+        <input type="text" id="searchInput" placeholder="Cari makanan surplus atau nama toko..." oninput="applyFilters()">
+        <button type="button" class="nav-loc-btn" onclick="LocationPicker.openMapModal()"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Bandung</span><span class="caret">▾</span></button>
+      </div>
+      <div class="nav-right-cluster">
+        <button type="button" id="navCartBtn" class="nav-cart-btn" title="Keranjang Saya" aria-label="Buka Keranjang" onclick="CartUI.openModal()">
+          <img src="assets/img/chart%20nothing.png" class="nav-cart-icon" alt="Keranjang">
+          <span class="cart-badge" id="navCartBadge" style="display: none;"></span>
+        </button>
+        <div class="nav-actions" id="nav-guest">
+          <a href="login.html" class="btn-outline">Masuk</a>
+          <a href="register.html" class="btn-primary">Daftar</a>
+        </div>
+        <div class="nav-actions" id="nav-user" style="display: none;">
+          <a href="index.html" class="nav-link">Beranda</a>
+          <a href="katalog.html" class="nav-link active">Katalog</a>
+          <a href="pesanan.html" class="nav-link">Pesanan Saya</a>
+          <a href="profil.html" class="avatar" id="nav-avatar">SJ</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <script>(function(){try{var c=JSON.parse(localStorage.getItem("sajiva_cart_v2")||"null");var n=c&&Array.isArray(c.items)?c.items.reduce(function(s,i){return s+(parseInt(i.qty,10)||0);},0):0;var b=document.getElementById("navCartBadge");if(b){b.textContent=n>0?String(n):"";b.style.display=n>0?"inline-flex":"none";}var l=localStorage.getItem("sajiva_logged_in")==="true";var u=l?JSON.parse(localStorage.getItem("sajiva_user")||"null"):null;var g=document.getElementById("nav-guest"),nu=document.getElementById("nav-user"),btn=document.getElementById("navCartBtn"),av=document.getElementById("nav-avatar");if(l&&u&&g&&nu){g.style.display="none";nu.style.display="flex";if(av)av.textContent=u.initials||"SJ";if(btn&&av&&av.parentNode===nu)nu.insertBefore(btn,av);}}catch(e){}})();</script>
+
+  <main class="container">
+    <div class="page-head-row">
+      <h1 style="font-size:24px; font-weight:800;">Katalog Makanan Surplus</h1>
+      <button type="button" class="btn-outline mobile-filter-btn" id="mobileFilterToggle" onclick="toggleMobileFilter()">Filter Menu ▾</button>
+    </div>
+
+    <div class="catalog-layout">
+      <aside class="filter-card" id="filterPanel">
+        <div class="filter-head">
+          <h3>Filter</h3>
+          <button type="button" class="btn-reset" onclick="resetFilters()">Reset</button>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Lokasi Pencarian</label>
+          <div class="loc-input-row">
+            <input type="text" class="form-input" id="locFilter" value="Bandung, Jawa Barat" readonly onclick="LocationPicker.openMapModal()">
+            <button type="button" class="map-pill-btn" onclick="LocationPicker.openMapModal()" style="height:44px; border-radius:10px;"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Peta</span></button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Kategori</label>
+          <div class="check-list" id="categoryChecks"></div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Rentang Harga Surplus (Rp)</label>
+          <div class="price-range">
+            <input type="number" class="form-input" id="minPrice" value="0" min="0" step="1000" placeholder="Min">
+            <input type="number" class="form-input" id="maxPrice" value="50000" min="0" step="1000" placeholder="Maks">
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary btn-full" onclick="applyFilters(true)">Terapkan Filter</button>
+      </aside>
+
+      <section style="min-width: 0;">
+        <div class="catalog-topbar">
+          <p class="catalog-count" id="resultCount">Menampilkan makanan tersedia & belum melewati batas waktu</p>
+          <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+            <option value="distance">Urutkan: Terdekat</option>
+            <option value="price-asc">Harga Surplus Termurah</option>
+            <option value="discount-desc">Potongan Diskon Terbesar</option>
+          </select>
+        </div>
+
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bar">
+      <span><strong>SAJIVA.</strong> Marketplace Makanan Surplus</span>
+      <span>© 2026 Kelompok 8 RPL</span>
+    </div>
+  </footer>
+
+  <script>
+    const qParam = new URLSearchParams(window.location.search).get("q");
+    if (qParam) document.getElementById("searchInput").value = qParam;
+
+    let _lastFilterCatSig = "";
+
+    function renderFilterCategories() {
+      const box = document.getElementById("categoryChecks");
+      if (!box) return;
+
+      if (!SajivaData.areCategoriesReady()) {
+        _lastFilterCatSig = "__skeleton__";
+        box.innerHTML = Array.from({ length: 6 }, () => `<div class="filter-skeleton-row" aria-hidden="true"></div>`).join("");
+        return;
+      }
+
+      const cats = SajivaData.getCategories().filter(c => normalizeCategorySlug(c.slug || c.name) !== "semua" && c.id !== "Semua");
+      const nextSig = cats.map(c => `${c.id}|${c.name}`).join(";;");
+      if (_lastFilterCatSig === nextSig && !box.querySelector(".filter-skeleton-row")) {
+        return;
+      }
+      _lastFilterCatSig = nextSig;
+
+      box.innerHTML = cats
+        .map(cat => `
+          <label class="filter-cat-row">
+            <input type="checkbox" value="${cat.id}" checked onchange="applyFilters()">
+            <span>${cat.name}</span>
+          </label>
+        `).join("");
+    }
+
+    function toggleMobileFilter() {
+      const panel = document.getElementById("filterPanel");
+      const btn = document.getElementById("mobileFilterToggle");
+      const isOpen = panel.classList.toggle("open");
+      btn.textContent = isOpen ? "Tutup Filter ▴" : "Filter Menu ▾";
+    }
+
+    function applyFilters(showNotice = false) {
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const minPrice = parseInt(document.getElementById("minPrice").value, 10) || 0;
+      const maxPrice = parseInt(document.getElementById("maxPrice").value, 10) || 999999;
+      const sortBy = document.getElementById("sortSelect").value;
+      const catInputs = document.querySelectorAll("#categoryChecks input");
+      const hasCatCheckboxes = catInputs.length > 0;
+      const checkedCats = Array.from(catInputs).filter(cb => cb.checked).map(cb => cb.value);
+
+      const allFoods = SajivaData.getFoods();
+      let list = allFoods.filter(item => {
+        const matchKeyword = item.name.toLowerCase().includes(keyword) || item.store.toLowerCase().includes(keyword);
+        const matchCat = !hasCatCheckboxes || checkedCats.includes(item.category);
+        const matchPrice = item.priceSurplus >= minPrice && item.priceSurplus <= maxPrice;
+        return matchKeyword && matchCat && matchPrice;
+      });
+
+      if (sortBy === "distance") list.sort((a, b) => a.distanceKm - b.distanceKm);
+      if (sortBy === "price-asc") list.sort((a, b) => a.priceSurplus - b.priceSurplus);
+      if (sortBy === "discount-desc") list.sort((a, b) => b.discount - a.discount);
+
+      const grid = document.getElementById("catalogGrid");
+      const countEl = document.getElementById("resultCount");
+      countEl.textContent = keyword
+        ? `Hasil pencarian "${keyword}" (${list.length} menu)`
+        : `Menampilkan ${list.length} makanan tersedia di sekitar ${LocationPicker.getLocationObj().name}`;
+
+      if (showNotice) {
+        Toast.show(`Filter diterapkan (${list.length} menu ditemukan)`, "info", 2000);
+        if (window.innerWidth <= 960) {
+          document.getElementById("filterPanel").classList.remove("open");
+          document.getElementById("mobileFilterToggle").textContent = "Filter Menu ▾";
+        }
+      }
+
+      if (list.length === 0) {
+        window._lastCatalogSig = "__empty__";
+        grid.style.display = "block";
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>Makanan "${keyword || 'pilihan'}" tidak ditemukan</h3>
+            <p>Makanan mungkin sudah habis terjual atau tidak sesuai filter yang dipilih.</p>
+            <button type="button" class="btn-primary" onclick="resetFilters()">Lihat Semua Katalog Tersedia</button>
+          </div>
+        `;
+        return;
+      }
+
+      const loc = LocationPicker.getLocationObj();
+      const nextCatalogSig = `${loc.lat},${loc.lng}::${sortBy}::${keyword}::${minPrice}-${maxPrice}::` +
+        list.map(f => `${f.id}|${f.stock}|${f.category}|${f.priceSurplus}`).join(";");
+      if (window._lastCatalogSig === nextCatalogSig && !grid.querySelector(".empty-state")) return;
+      window._lastCatalogSig = nextCatalogSig;
+
+      grid.style.display = "grid";
+      grid.innerHTML = list.map((item, idx) => {
+        const isOut = item.stock <= 0;
+        const imgLoadingAttr = idx < 6 ? 'loading="eager"' : 'loading="lazy" decoding="async"';
+        return `
+          <div class="food-card ${isOut ? 'is-out' : ''}">
+            <a href="detail.html?id=${item.id}" class="food-thumb" title="Lihat detail ${item.name}">
+              <span class="badge-disc">-${item.discount}%</span>
+              <span class="badge-stock ${isOut ? 'out' : ''}">${isOut ? 'Stok Habis' : 'Sisa ' + item.stock}</span>
+              <img src="${item.img}" alt="${item.name}" ${imgLoadingAttr} onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+              <span style="display:none;">${item.emoji}</span>
+            </a>
+            <div class="food-body">
+              <a href="detail.html?id=${item.id}" class="food-title">${item.name}</a>
+              <div class="food-meta"><a href="toko.html?id=${item.storeId}" class="food-store-link">${item.store}</a> · ${item.distance} · ★ ${item.rating}</div>
+              <div class="food-time">Ambil: ${item.pickupTime}</div>
+              ${isOut ? '<div class="stock-warn-note">Maaf, Stok Tidak Mencukupi</div>' : ''}
+              <div class="food-footer">
+                <div>
+                  <div class="price-old">${formatRupiah(item.priceNormal)}</div>
+                  <div class="price-now">${formatRupiah(item.priceSurplus)}</div>
+                </div>
+                <div class="card-actions">
+                  <button type="button" class="btn-cart-add" ${isOut ? 'disabled' : `onclick="CartUI.addItem('${item.id}', 1)"`} title="Tambah ke Keranjang">
+                    <img src="assets/img/chart%20nothing.png" alt="Keranjang" loading="lazy" decoding="async">
+                  </button>
+                  <button type="button" class="btn-primary ${isOut ? 'btn-disabled' : ''}" ${isOut ? 'disabled' : `onclick="goToDetail('${item.id}')"`}>
+                    ${isOut ? 'Habis' : 'Pesan'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("minPrice").value = 0;
+      document.getElementById("maxPrice").value = 50000;
+      document.querySelectorAll("#categoryChecks input").forEach(cb => cb.checked = true);
+      applyFilters();
+      Toast.show("Filter direset ke pengaturan awal", "info", 2000);
+    }
+
+    function goToDetail(id) {
+      const food = SajivaData.getFoodById(id);
+      if (!food || food.stock <= 0) {
+        Toast.show("Maaf, Stok Tidak Mencukupi.", "error");
+        applyFilters();
+        return;
+      }
+      window.location.href = "detail.html?id=" + id;
+    }
+
+    window.addEventListener("sajiva:locationChanged", () => applyFilters());
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderFilterCategories();
+      applyFilters();
+      SajivaData.loadAll().then(res => {
+        if (res && res.updated) {
+          renderFilterCategories();
+          applyFilters();
+        }
+        CartUI.updateBadge();
+      });
+    });
+  </script>
+
+  <!-- SAJIVA Mobile Bottom Nav -->
+  <nav class="sajiva-bottom-nav" aria-label="Navigasi Mobile">
+    <a href="index.html" aria-label="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></svg><span>Beranda</span></a>
+    <a href="katalog.html" class="active" aria-label="Katalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg><span>Katalog</span></a>
+    <a href="pesanan.html" aria-label="Pesanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>Pesanan</span></a>
+    <a href="profil.html" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 14.2-4 16 0" /></svg><span>Profil</span></a>
+  </nav>
+</body>
+</html>

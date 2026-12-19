@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Profil Mitra Toko — SAJIVA</title>
+  <link rel="preconnect" href="https://yaemtuabiwgnzgimsoda.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <!-- SAJIVA PWA -->
+  <meta name="theme-color" content="#E05A2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAJIVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile-pwa.css">
+</head>
+<body class="has-sajiva-bottom-nav">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="logo">SAJIVA<span>.</span></a>
+      <div class="nav-search">
+        <img src="assets/img/search.png" class="nav-search-icon" alt="">
+        <input type="text" placeholder="Cari makanan surplus atau nama toko..." onkeydown="if(event.key==='Enter') window.location.href='katalog.html?q='+encodeURIComponent(this.value)">
+        <button type="button" class="nav-loc-btn" onclick="LocationPicker.openMapModal()"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Bandung</span><span class="caret">▾</span></button>
+      </div>
+      <div class="nav-right-cluster">
+        <button type="button" id="navCartBtn" class="nav-cart-btn" title="Keranjang Saya" aria-label="Buka Keranjang" onclick="CartUI.openModal()">
+          <img src="assets/img/chart%20nothing.png" class="nav-cart-icon" alt="Keranjang">
+          <span class="cart-badge" id="navCartBadge" style="display: none;"></span>
+        </button>
+        <div class="nav-actions" id="nav-guest">
+          <a href="login.html" class="btn-outline">Masuk</a>
+          <a href="register.html" class="btn-primary">Daftar</a>
+        </div>
+        <div class="nav-actions" id="nav-user" style="display: none;">
+          <a href="index.html" class="nav-link">Beranda</a>
+          <a href="katalog.html" class="nav-link active">Katalog</a>
+          <a href="pesanan.html" class="nav-link">Pesanan Saya</a>
+          <a href="profil.html" class="avatar" id="nav-avatar">SJ</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <script>(function(){try{var c=JSON.parse(localStorage.getItem("sajiva_cart_v2")||"null");var n=c&&Array.isArray(c.items)?c.items.reduce(function(s,i){return s+(parseInt(i.qty,10)||0);},0):0;var b=document.getElementById("navCartBadge");if(b){b.textContent=n>0?String(n):"";b.style.display=n>0?"inline-flex":"none";}var l=localStorage.getItem("sajiva_logged_in")==="true";var u=l?JSON.parse(localStorage.getItem("sajiva_user")||"null"):null;var g=document.getElementById("nav-guest"),nu=document.getElementById("nav-user"),btn=document.getElementById("navCartBtn"),av=document.getElementById("nav-avatar");if(l&&u&&g&&nu){g.style.display="none";nu.style.display="flex";if(av)av.textContent=u.initials||"SJ";if(btn&&av&&av.parentNode===nu)nu.insertBefore(btn,av);}}catch(e){}})();</script>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Beranda</a> / <a href="katalog.html">Katalog</a> / <span id="bcStore">Mitra Toko</span>
+    </div>
+
+    <section id="storeHeaderSection"></section>
+
+    <section class="section" style="padding-top:10px;">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Menu di Toko Ini</h2>
+          <p class="section-sub" id="storeMenuSub">Pilih menu untuk langsung dipesan atau masuk keranjang</p>
+        </div>
+      </div>
+      <div class="food-grid" id="storeMenuGrid"></div>
+    </section>
+
+    <section class="store-reviews-section" id="storeReviewsSection"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bar">
+      <span><strong>SAJIVA.</strong> Marketplace Makanan Surplus</span>
+      <span>© 2026 Kelompok 8 RPL</span>
+    </div>
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const storeId = params.get("id") || "1";
+
+    function renderStorefront() {
+      const store = SajivaData.getStoreById(storeId) || SajivaData.getStores()[0];
+      const menus = SajivaData.getFoodsByStore(store.id);
+      const gmapsUrl = SajivaMap.googleMapsUrl(store.lat, store.lng, store.name);
+
+      document.title = `${store.name} — SAJIVA`;
+      document.getElementById("bcStore").textContent = store.name;
+      document.getElementById("storeMenuSub").textContent =
+        `${menus.length} menu tersedia · total ${store.totalStock} porsi`;
+
+      document.getElementById("storeHeaderSection").innerHTML = `
+        <div class="storefront-hero">
+          <div class="storefront-main">
+            <img src="${store.coverImg}" alt="${store.name}" class="storefront-avatar-img">
+            <div style="min-width:0; flex:1;">
+              <div class="detail-badges" style="margin-bottom:8px;">
+                <span class="pill-soft">Mitra Terverifikasi</span>
+                <span class="pill-orange">Hemat s.d. ${store.maxDiscount}%</span>
+              </div>
+              <h1 style="font-size:26px; font-weight:800; line-height:1.2;">${store.name}</h1>
+              <p style="font-size:13px; color:var(--color-text-muted); margin-top:4px;">${store.tagline}</p>
+              <div class="storefront-meta-grid">
+                <span>★ <strong>${store.rating}</strong> · ${store.distance} dari lokasi Anda</span>
+                <span>Jam Buka: <strong>${store.hours}</strong></span>
+                <span>Jam Ambil Surplus: <strong style="color:var(--color-primary);">${store.pickupTime} WIB</strong></span>
+              </div>
+              <div style="font-size:12.5px; color:var(--color-text-muted); margin-top:8px;">
+                Alamat: <strong style="color:var(--color-text-main);">${store.address}</strong>
+              </div>
+            </div>
+          </div>
+          <div class="storefront-map-wrap">
+            <div id="tokoMiniMap" class="store-mini-map" style="margin-top:0; height:175px;"></div>
+            <div class="map-link-row">
+              <span style="font-size:11px; color:var(--color-text-muted);">Bayar tunai langsung saat ambil</span>
+              <a href="${gmapsUrl}" target="_blank" rel="noopener" class="map-pill-btn"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Buka di Google Maps ↗</span></a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      SajivaMap.renderStoreMap("tokoMiniMap", {
+        store: store.name,
+        lat: store.lat,
+        lng: store.lng
+      });
+
+      renderStoreReviews(store);
+
+      document.getElementById("storeMenuGrid").innerHTML = menus.map(item => {
+        const isOut = item.stock <= 0;
+        return `
+          <div class="food-card ${isOut ? 'is-out' : ''}">
+            <a href="detail.html?id=${item.id}" class="food-thumb" title="Lihat detail ${item.name}">
+              <span class="badge-disc">-${item.discount}%</span>
+              <span class="badge-stock ${isOut ? 'out' : ''}">${isOut ? 'Stok Habis' : 'Sisa ' + item.stock}</span>
+              <img src="${item.img}" alt="${item.name}" loading="lazy" decoding="async" onload="this.parentElement.classList.add('img-ready')" onerror="this.parentElement.classList.add('img-ready'); this.style.display='none'; this.nextElementSibling.style.display='inline';">
+              <span style="display:none;">${item.emoji}</span>
+            </a>
+            <div class="food-body">
+              <a href="detail.html?id=${item.id}" class="food-title">${item.name}</a>
+              <div class="food-meta">${item.category} · ★ ${item.rating}</div>
+              <div class="food-time">Ambil: ${item.pickupTime}</div>
+              ${isOut ? '<div class="stock-warn-note">Maaf, Stok Tidak Mencukupi</div>' : ''}
+              <div class="food-footer">
+                <div>
+                  <div class="price-old">${formatRupiah(item.priceNormal)}</div>
+                  <div class="price-now">${formatRupiah(item.priceSurplus)}</div>
+                </div>
+                <div class="card-actions">
+                  <button type="button" class="btn-cart-add" ${isOut ? 'disabled' : `onclick="CartUI.addItem('${item.id}', 1)"`} title="Tambah ke Keranjang">
+                    <img src="assets/img/chart%20nothing.png" alt="Keranjang" loading="lazy" decoding="async">
+                  </button>
+                  <button type="button" class="btn-primary ${isOut ? 'btn-disabled' : ''}" ${isOut ? 'disabled' : `onclick="handleStoreOrder('${item.id}')"`}>
+                    ${isOut ? 'Habis' : 'Pesan'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStoreReviews(storeObj) {
+      const container = document.getElementById("storeReviewsSection");
+      if (!container || !storeObj) return;
+      const summary = SajivaData.getStoreRatingSummary(storeObj.id);
+      const cardsHtml = summary.reviews.length
+        ? summary.reviews.map(rev => {
+            const init = rev.buyerName.split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase();
+            const stars = "★".repeat(rev.rating) + "☆".repeat(5 - rev.rating);
+            return `
+              <div class="review-card">
+                <div class="review-card-head">
+                  <div class="review-buyer">
+                    <div class="review-avatar">${init}</div>
+                    <div style="min-width:0;">
+                      <div class="review-name">${rev.buyerName}</div>
+                      <div class="review-date">${rev.date}</div>
+                    </div>
+                  </div>
+                  <div class="review-stars" aria-label="Rating ${rev.rating} dari 5">${stars}</div>
+                </div>
+                <span class="review-menu-tag">Menu: ${rev.foodName}</span>
+                <p class="review-comment">${rev.comment}</p>
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty-state" style="grid-column:1 / -1;"><p style="margin:0;">Belum ada ulasan untuk toko ini.</p></div>`;
+
+      container.innerHTML = `
+        <div class="reviews-header">
+          <div>
+            <h2>Ulasan Toko · ${storeObj.name}</h2>
+          </div>
+          <div class="rating-summary-pill">
+            <span class="star-ico">★</span>
+            <span>${summary.average}</span>
+            <span style="color:var(--color-text-muted); font-weight:600;">· ${summary.count} ulasan</span>
+          </div>
+        </div>
+        <div class="reviews-grid">${cardsHtml}</div>
+      `;
+    }
+
+    function handleStoreOrder(foodId) {
+      const food = SajivaData.getFoodById(foodId);
+      if (!food || food.stock <= 0) {
+        Toast.show("Maaf, Stok Tidak Mencukupi.", "error");
+        renderStorefront();
+        return;
+      }
+      window.location.href = "detail.html?id=" + foodId;
+    }
+
+    window.addEventListener("sajiva:locationChanged", renderStorefront);
+    document.addEventListener("DOMContentLoaded", () => {
+      renderStorefront();
+      SajivaData.loadAll().then(res => {
+        if (res && res.updated) {
+          renderStorefront();
+        }
+        CartUI.updateBadge();
+      });
+    });
+  </script>
+
+  <!-- SAJIVA Mobile Bottom Nav -->
+  <nav class="sajiva-bottom-nav" aria-label="Navigasi Mobile">
+    <a href="index.html" aria-label="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></svg><span>Beranda</span></a>
+    <a href="katalog.html" class="active" aria-label="Katalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg><span>Katalog</span></a>
+    <a href="pesanan.html" aria-label="Pesanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>Pesanan</span></a>
+    <a href="profil.html" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 14.2-4 16 0" /></svg><span>Profil</span></a>
+  </nav>
+</body>
+</html>

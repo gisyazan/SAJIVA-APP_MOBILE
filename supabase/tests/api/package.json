@@ -1,0 +1,7 @@
+{
+  "name": "sajiva-api-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node api-test.mjs" },
+  "dependencies": { "@supabase/supabase-js": "^2.45.0" }
+}

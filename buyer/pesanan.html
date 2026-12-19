@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Riwayat Pesanan Saya — SAJIVA</title>
+  <link rel="preconnect" href="https://yaemtuabiwgnzgimsoda.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/account.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <!-- SAJIVA PWA -->
+  <meta name="theme-color" content="#E05A2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAJIVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile-pwa.css">
+</head>
+<body class="has-sajiva-bottom-nav">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="logo">SAJIVA<span>.</span></a>
+      <div class="nav-search">
+        <img src="assets/img/search.png" class="nav-search-icon" alt="">
+        <input type="text" placeholder="Cari makanan surplus atau nama toko..." onclick="window.location.href='katalog.html'">
+        <button type="button" class="nav-loc-btn" onclick="LocationPicker.openMapModal()"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Bandung</span><span class="caret">▾</span></button>
+      </div>
+      <div class="nav-right-cluster">
+        <button type="button" id="navCartBtn" class="nav-cart-btn" title="Keranjang Saya" aria-label="Buka Keranjang" onclick="CartUI.openModal()">
+          <img src="assets/img/chart%20nothing.png" class="nav-cart-icon" alt="Keranjang">
+          <span class="cart-badge" id="navCartBadge" style="display: none;"></span>
+        </button>
+        <div class="nav-actions" id="nav-guest">
+          <a href="login.html" class="btn-outline">Masuk</a>
+          <a href="register.html" class="btn-primary">Daftar</a>
+        </div>
+        <div class="nav-actions" id="nav-user" style="display: none;">
+          <a href="index.html" class="nav-link">Beranda</a>
+          <a href="katalog.html" class="nav-link">Katalog</a>
+          <a href="pesanan.html" class="nav-link active">Pesanan Saya</a>
+          <a href="profil.html" class="avatar" id="nav-avatar">SJ</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <script>(function(){try{var c=JSON.parse(localStorage.getItem("sajiva_cart_v2")||"null");var n=c&&Array.isArray(c.items)?c.items.reduce(function(s,i){return s+(parseInt(i.qty,10)||0);},0):0;var b=document.getElementById("navCartBadge");if(b){b.textContent=n>0?String(n):"";b.style.display=n>0?"inline-flex":"none";}var l=localStorage.getItem("sajiva_logged_in")==="true";var u=l?JSON.parse(localStorage.getItem("sajiva_user")||"null"):null;var g=document.getElementById("nav-guest"),nu=document.getElementById("nav-user"),btn=document.getElementById("navCartBtn"),av=document.getElementById("nav-avatar");if(l&&u&&g&&nu){g.style.display="none";nu.style.display="flex";if(av)av.textContent=u.initials||"SJ";if(btn&&av&&av.parentNode===nu)nu.insertBefore(btn,av);}}catch(e){}})();</script>
+
+  <main class="container">
+    <h1 style="font-size:24px; font-weight:800; padding-top:24px;">Riwayat Pesanan Saya</h1>
+
+    <div class="tabs-row" id="statusTabs">
+      <button type="button" class="tab-pill active" onclick="filterOrders('Semua', this)">Semua</button>
+      <button type="button" class="tab-pill" onclick="filterOrders('Menunggu Konfirmasi', this)">Menunggu Konfirmasi</button>
+      <button type="button" class="tab-pill" onclick="filterOrders('Siap Diambil', this)">Siap Diambil</button>
+      <button type="button" class="tab-pill" onclick="filterOrders('Selesai', this)">Selesai</button>
+      <button type="button" class="tab-pill" onclick="filterOrders('Dibatalkan', this)">Dibatalkan</button>
+    </div>
+
+    <div class="order-list" id="orderList"></div>
+  </main>
+
+  <div class="modal-overlay" id="modalDetail">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:18px; font-weight:800;" id="mdTitle">Detail Pesanan</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalDetail')" aria-label="Tutup">✕</button>
+      </div>
+      <div id="mdContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalCancel">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:18px; font-weight:800;">Batalkan Pesanan?</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalCancel')" aria-label="Tutup">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--color-text-muted); margin-bottom:14px;">Pilih Alasan Pembatalan</p>
+      <div id="reasonList">
+        <button type="button" class="reason-option selected" onclick="selectReason(this)">Berubah pikiran</button>
+        <button type="button" class="reason-option" onclick="selectReason(this)">Salah memilih jumlah porsi</button>
+        <button type="button" class="reason-option" onclick="selectReason(this)">Tidak sempat mengambil sebelum batas waktu</button>
+        <button type="button" class="reason-option" onclick="selectReason(this)">Lainnya</button>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+        <button type="button" class="btn-outline" onclick="closeModal('modalCancel')">Kembali</button>
+        <button type="button" class="btn-danger" onclick="confirmCancel()">Ya, Batalkan Pesanan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalReport">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:18px; font-weight:800;">Laporkan Masalah Makanan</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalReport')" aria-label="Tutup">✕</button>
+      </div>
+      <form id="reportForm" novalidate>
+        <div class="form-group">
+          <label class="form-label">Kategori Masalah</label>
+          <select class="form-input sajiva-select">
+            <option>Kualitas makanan tidak layak konsumsi</option>
+            <option>Porsi tidak sesuai deskripsi</option>
+            <option>Toko tutup sebelum batas waktu</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deskripsi Masalah *</label>
+          <textarea class="form-input" id="reportDesc" style="height:96px; padding:10px 14px;" placeholder="Jelaskan kendala yang dialami pada pesanan Anda..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn-outline" onclick="closeModal('modalReport')">Batal</button>
+          <button type="submit" class="btn-primary">Kirim Laporan Masalah</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalReview">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-head">
+        <h3 style="font-size:18px; font-weight:800;">Beri Ulasan Pesanan</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalReview')" aria-label="Tutup">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--color-text-muted);" id="rvSub">Lontong Kari Spesial · Kedai Pagi</p>
+      <div class="star-row" id="starRow">
+        <button type="button" class="star-btn active" onclick="setRating(1)">★</button>
+        <button type="button" class="star-btn active" onclick="setRating(2)">★</button>
+        <button type="button" class="star-btn active" onclick="setRating(3)">★</button>
+        <button type="button" class="star-btn active" onclick="setRating(4)">★</button>
+        <button type="button" class="star-btn" onclick="setRating(5)">★</button>
+      </div>
+      <form id="reviewForm" style="text-align:left;" novalidate>
+        <div class="form-group">
+          <label class="form-label">Ulasan Singkat</label>
+          <textarea class="form-input" id="reviewText" style="height:88px; padding:10px 14px;" placeholder="Makanannya masih hangat dan porsinya pas banget!"></textarea>
+        </div>
+        <button type="submit" class="btn-primary btn-full">Kirim Ulasan</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let currentFilter = "Semua";
+    let targetCancelId = null;
+    let currentReviewOrder = null;
+    let selectedRating = 4;
+
+    function badgeClass(status) {
+      if (status === "Siap Diambil") return "status-ready";
+      if (status === "Menunggu Konfirmasi") return "status-wait";
+      if (status === "Selesai") return "status-done";
+      return "status-cancel";
+    }
+
+    function resolveOrderImg(order) {
+      if (order.img) return order.img;
+      const foods = SajivaData.getFoods();
+      const match = foods.find(f => f.id === order.foodId || f.name === order.foodName || f.store === order.store);
+      return match ? match.img : "assets/img/food-1.png";
+    }
+
+    function resolveOrderCoords(order) {
+      if (typeof order.lat === "number" && typeof order.lng === "number") {
+        return { lat: order.lat, lng: order.lng, address: order.address || "Cibiru, Bandung", store: order.store };
+      }
+      const foods = SajivaData.getFoods();
+      const match = foods.find(f => f.id === order.foodId || f.store === order.store) || foods[0];
+      return {
+        lat: match ? match.lat : -6.9308,
+        lng: match ? match.lng : 107.7168,
+        address: order.address || (match ? match.address : "Jl. Pendidikan No. 14, Cibiru"),
+        store: order.store
+      };
+    }
+
+    function renderOrders() {
+      const all = SajivaData.getOrders();
+      const list = currentFilter === "Semua" ? all : all.filter(o => o.status === currentFilter);
+      const container = document.getElementById("orderList");
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state"><h3>Belum ada pesanan di status "${currentFilter}"</h3><p>Pesanan yang sesuai filter status akan tampil di sini.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(o => {
+        const imgSrc = resolveOrderImg(o);
+        return `
+          <div class="order-card">
+            <div class="order-head">
+              <div><a href="toko.html?id=${o.storeId || 1}" class="food-store-link"><strong>${o.store}</strong></a> · ${o.date} · <span style="color:var(--color-text-muted);">${o.id}</span></div>
+              <span class="status-badge ${badgeClass(o.status)}">${o.status}</span>
+            </div>
+            <div class="order-body">
+              <div class="order-info">
+                <div class="order-thumb">
+                  <img src="${imgSrc}" alt="${o.foodName}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='assets/img/food-1.png';">
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-weight:800; font-size:15px;">${o.foodName} (${o.qty} porsi)</div>
+                  <div style="font-size:12px; color:var(--color-text-muted); margin-top:4px;">
+                    Batas ambil: <strong>${o.pickupTime} WIB</strong> · Bayar di Tempat: <strong style="color:var(--color-primary);">${formatRupiah(o.total)}</strong>
+                  </div>
+                  ${o.status === "Dibatalkan" && o.cancelReason ? `<div style="font-size:11px; color:var(--color-danger); margin-top:4px;">Alasan: ${o.cancelReason}</div>` : ""}
+                </div>
+              </div>
+              <div class="order-actions">
+                ${o.status === "Siap Diambil" ? `
+                  <button type="button" class="btn-outline" onclick="openDetail('${o.id}')">Detail</button>
+                  <button type="button" class="btn-primary" onclick="openDetail('${o.id}')">Lihat Tiket</button>
+                ` : ""}
+                ${o.status === "Menunggu Konfirmasi" ? `
+                  <button type="button" class="btn-outline" onclick="openDetail('${o.id}')">Detail</button>
+                  <button type="button" class="btn-danger" onclick="openCancel('${o.id}')">Batalkan</button>
+                ` : ""}
+                ${o.status === "Selesai" ? `
+                  <button type="button" class="btn-outline" onclick="openReportModal('${o.id}')">Laporkan</button>
+                  <button type="button" class="btn-primary" onclick="openReview('${o.id}')">★ Beri Ulasan</button>
+                ` : ""}
+                ${o.status === "Dibatalkan" ? `
+                  <button type="button" class="btn-outline" onclick="openDetail('${o.id}')">Detail</button>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterOrders(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll(".tab-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderOrders();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openDetail(orderId) {
+      const o = SajivaData.getOrders().find(x => x.id === orderId);
+      if (!o) return;
+      const loc = resolveOrderCoords(o);
+      const gmapsUrl = SajivaMap.googleMapsUrl(loc.lat, loc.lng, o.store);
+
+      document.getElementById("mdTitle").textContent = o.status === "Siap Diambil"
+        ? "Detail & Tiket " + o.id
+        : "Detail Pesanan " + o.id;
+      const itemLinesHtml = Array.isArray(o.items) && o.items.length > 0
+        ? o.items.map(it => `<div class="summary-row"><span>${it.qty}x ${it.foodName}</span><strong>${formatRupiah(it.priceSurplus * it.qty)}</strong></div>`).join("")
+        : `<div class="summary-row"><span>Pesanan</span><strong>${o.qty}x ${o.foodName}</strong></div>`;
+
+      const hasTicket = o.ticketCode && o.ticketCode !== "-";
+      document.getElementById("mdContent").innerHTML = `
+        ${hasTicket ? `
+          <div class="ticket-code-box" style="text-align:center;">
+            <div style="font-size:11px; font-weight:700; color:var(--color-text-muted);">KODE &amp; QR PENGAMBILAN UNIK</div>
+            <div id="orderDetailQrBox" style="display:flex; justify-content:center; margin:10px 0;"></div>
+            <div class="ticket-code">${o.ticketCode}</div>
+            <div style="font-size:11px; color:var(--color-text-muted); margin-top:4px;">Tunjukkan QR atau kode ini ke toko</div>
+          </div>
+        ` : `
+          <div class="info-box" style="margin-bottom:14px;">
+            <div style="font-size:12px; color:var(--color-text-muted);">Status Saat Ini</div>
+            <div style="font-size:15px; font-weight:800; margin-top:2px;">${o.status}</div>
+            ${o.cancelReason ? `<div style="font-size:12px; color:var(--color-danger); margin-top:4px;">Alasan pembatalan: ${o.cancelReason}</div>` : ""}
+          </div>
+        `}
+        ${itemLinesHtml}
+        <div class="summary-row"><span>Toko</span><strong>${o.store}</strong></div>
+        <div class="summary-row"><span>Alamat</span><strong>${loc.address}</strong></div>
+        <div class="summary-row"><span>Batas Ambil</span><strong>${o.pickupTime} WIB</strong></div>
+        ${o.notes ? `<div class="summary-row"><span>Catatan</span><strong>${o.notes}</strong></div>` : ""}
+        <div id="orderMiniMap" class="store-mini-map" style="height:150px;"></div>
+        <div class="map-link-row">
+          <span style="font-size:11px; color:var(--color-text-muted);">Lokasi Pengambilan</span>
+          <a href="${gmapsUrl}" target="_blank" rel="noopener" class="map-pill-btn"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Buka di Google Maps ↗</span></a>
+        </div>
+        <div class="summary-total"><span>Bayar di Tempat</span><span style="color:var(--color-primary);">${formatRupiah(o.total)}</span></div>
+      `;
+      openModal("modalDetail");
+      SajivaMap.renderStoreMap("orderMiniMap", loc);
+      if (hasTicket) {
+        const qrBox = document.getElementById("orderDetailQrBox");
+        if (qrBox) {
+          qrBox.innerHTML = "";
+          if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+            const canvas = document.createElement("canvas");
+            window.QRCode.toCanvas(canvas, o.ticketCode, { width: 156, margin: 1, color: { dark: "#1C1917", light: "#FFFFFF" } }, (err) => {
+              if (!err) {
+                canvas.style.borderRadius = "10px";
+                canvas.style.border = "1px solid var(--color-border)";
+                canvas.style.padding = "6px";
+                canvas.style.background = "#FFFFFF";
+                qrBox.appendChild(canvas);
+              } else {
+                qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=156x156&data=${encodeURIComponent(o.ticketCode)}" alt="QR ${o.ticketCode}" width="156" height="156" style="border-radius:10px;border:1px solid var(--color-border);padding:6px;background:#fff;">`;
+              }
+            });
+          } else {
+            qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=156x156&data=${encodeURIComponent(o.ticketCode)}" alt="QR ${o.ticketCode}" width="156" height="156" style="border-radius:10px;border:1px solid var(--color-border);padding:6px;background:#fff;">`;
+          }
+        }
+      }
+    }
+
+    function openCancel(orderId) {
+      targetCancelId = orderId;
+      openModal("modalCancel");
+    }
+
+    function selectReason(btn) {
+      document.querySelectorAll(".reason-option").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function confirmCancel() {
+      if (!targetCancelId) return;
+      const selectedBtn = document.querySelector("#reasonList .reason-option.selected");
+      const reason = selectedBtn ? selectedBtn.textContent.trim() : "Berubah pikiran";
+
+      const result = SajivaData.cancelOrder(targetCancelId, reason);
+      closeModal("modalCancel");
+
+      if (!result.ok) {
+        Toast.show(result.message, "error");
+        return;
+      }
+
+      renderOrders();
+      Toast.show(`Pesanan ${targetCancelId} berhasil dibatalkan.`, "info");
+      targetCancelId = null;
+    }
+
+    function openReview(orderId) {
+      const o = SajivaData.getOrders().find(x => x.id === orderId);
+      if (!o) return;
+      currentReviewOrder = o;
+      setRating(5);
+      document.getElementById("rvSub").textContent = `${o.foodName} · ${o.store}`;
+      openModal("modalReview");
+    }
+
+    function setRating(n) {
+      selectedRating = n;
+      document.querySelectorAll(".star-btn").forEach((s, i) => s.classList.toggle("active", i < n));
+    }
+
+    let currentReportOrder = null;
+
+    function openReportModal(orderId) {
+      currentReportOrder = SajivaData.getOrders().find(x => x.id === orderId) || null;
+      openModal("modalReport");
+    }
+
+    document.getElementById("reportForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const desc = document.getElementById("reportDesc").value.trim();
+      const catEl = document.querySelector("#reportForm select");
+      const category = catEl ? catEl.value : "Lainnya";
+      if (!desc) {
+        Toast.show("Mohon isi deskripsi masalah terlebih dahulu.", "error");
+        return;
+      }
+      await SajivaData.submitReport({
+        orderDbId: currentReportOrder?.dbId,
+        vendorId: currentReportOrder?.storeId,
+        category,
+        description: desc
+      });
+      closeModal("modalReport");
+      e.target.reset();
+      currentReportOrder = null;
+      Toast.show("Laporan masalah berhasil dikirim untuk ditinjau.", "success");
+    });
+
+    document.getElementById("reviewForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const text = document.getElementById("reviewText").value.trim();
+      if (!text) {
+        Toast.show("Mohon tulis ulasan singkat sebelum mengirim.", "error");
+        return;
+      }
+      if (currentReviewOrder) {
+        const user = Auth.getUser();
+        await SajivaData.addReview({
+          storeId: currentReviewOrder.storeId,
+          store: currentReviewOrder.store,
+          orderDbId: currentReviewOrder.dbId,
+          buyerName: user ? user.name : "Pembeli SAJIVA",
+          rating: selectedRating,
+          comment: text,
+          foodName: currentReviewOrder.foodName
+        });
+      }
+      closeModal("modalReview");
+      e.target.reset();
+      Toast.show(`Terima kasih! Ulasan untuk ${currentReviewOrder ? currentReviewOrder.store : 'toko'} berhasil disimpan.`, "success");
+      currentReviewOrder = null;
+    });
+
+    async function syncOrderStatuses() {
+      let changed = false;
+      if (typeof SajivaData.syncMyOrdersFromSupabase === "function") {
+        if (await SajivaData.syncMyOrdersFromSupabase()) changed = true;
+      }
+      if (typeof SajivaData.syncOrdersFromServer === "function") {
+        if (await SajivaData.syncOrdersFromServer()) changed = true;
+      }
+      if (changed) renderOrders();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderOrders();
+      Promise.all([Auth.initSession(), SajivaData.loadAll()]).then(([, res]) => {
+        if (res && res.updated) {
+          renderOrders();
+        }
+        syncOrderStatuses();
+      });
+      window.addEventListener("focus", syncOrderStatuses);
+    });
+  </script>
+
+  <!-- SAJIVA Mobile Bottom Nav -->
+  <nav class="sajiva-bottom-nav" aria-label="Navigasi Mobile">
+    <a href="index.html" aria-label="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></svg><span>Beranda</span></a>
+    <a href="katalog.html" aria-label="Katalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg><span>Katalog</span></a>
+    <a href="pesanan.html" class="active" aria-label="Pesanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>Pesanan</span></a>
+    <a href="profil.html" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 14.2-4 16 0" /></svg><span>Profil</span></a>
+  </nav>
+</body>
+</html>

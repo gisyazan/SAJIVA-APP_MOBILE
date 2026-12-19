@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SAJIVA — Marketplace Makanan Surplus</title>
+  <link rel="preconnect" href="https://yaemtuabiwgnzgimsoda.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <!-- SAJIVA PWA -->
+  <meta name="theme-color" content="#E05A2B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAJIVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile-pwa.css">
+</head>
+<body class="has-sajiva-bottom-nav">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="logo">SAJIVA<span>.</span></a>
+
+      <div class="nav-search">
+        <img src="assets/img/search.png" class="nav-search-icon" alt="">
+        <input type="text" id="searchInput" placeholder="Cari makanan surplus atau nama toko..." onkeydown="if(event.key==='Enter') window.location.href='katalog.html?q='+encodeURIComponent(this.value)">
+        <button type="button" class="nav-loc-btn" onclick="LocationPicker.openMapModal()"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Bandung</span><span class="caret">▾</span></button>
+      </div>
+
+      <div class="nav-right-cluster">
+        <button type="button" id="navCartBtn" class="nav-cart-btn" title="Keranjang Saya" aria-label="Buka Keranjang" onclick="CartUI.openModal()">
+          <img src="assets/img/chart%20nothing.png" class="nav-cart-icon" alt="Keranjang">
+          <span class="cart-badge" id="navCartBadge" style="display: none;"></span>
+        </button>
+        <div class="nav-actions" id="nav-guest">
+          <a href="login.html" class="btn-outline">Masuk</a>
+          <a href="register.html" class="btn-primary">Daftar</a>
+        </div>
+        <div class="nav-actions" id="nav-user" style="display: none;">
+          <a href="index.html" class="nav-link active">Beranda</a>
+          <a href="katalog.html" class="nav-link">Katalog</a>
+          <a href="pesanan.html" class="nav-link">Pesanan Saya</a>
+          <a href="profil.html" class="avatar" id="nav-avatar" title="Profil Saya">SJ</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <script>(function(){try{var c=JSON.parse(localStorage.getItem("sajiva_cart_v2")||"null");var n=c&&Array.isArray(c.items)?c.items.reduce(function(s,i){return s+(parseInt(i.qty,10)||0);},0):0;var b=document.getElementById("navCartBadge");if(b){b.textContent=n>0?String(n):"";b.style.display=n>0?"inline-flex":"none";}var l=localStorage.getItem("sajiva_logged_in")==="true";var u=l?JSON.parse(localStorage.getItem("sajiva_user")||"null"):null;var g=document.getElementById("nav-guest"),nu=document.getElementById("nav-user"),btn=document.getElementById("navCartBtn"),av=document.getElementById("nav-avatar");if(l&&u&&g&&nu){g.style.display="none";nu.style.display="flex";if(av)av.textContent=u.initials||"SJ";if(btn&&av&&av.parentNode===nu)nu.insertBefore(btn,av);}}catch(e){}})();</script>
+
+  <main class="container">
+    <!-- HERO CAROUSEL SLIDER -->
+    <section class="hero-section">
+      <div class="hero-slider" id="heroSlider">
+        <div class="hero-track" id="heroTrack">
+
+          <!-- SLIDE 1: PROMO UTAMA -->
+          <div class="hero-slide">
+            <div class="hero-copy">
+              <h1>Makanan enak,<br><span>hemat hingga 50%</span></h1>
+              <p>Selamatkan porsi layak konsumsi sebelum jam tutup, bayar langsung di tempat.</p>
+              <a href="katalog.html" class="btn-primary hero-cta">Jelajahi Katalog →</a>
+            </div>
+            <div class="hero-media">
+              <img src="assets/img/hero-food.png" class="hero-dish-cutout" alt="Makanan Surplus SAJIVA" loading="eager">
+            </div>
+            <div class="promo-card">
+              <div class="promo-tag">Promo Hari Ini</div>
+              <div class="promo-big">HEMAT 50%</div>
+              <div class="promo-sub">untuk porsi surplus pilihan</div>
+              <a href="katalog.html" class="promo-link">Pesan Sekarang →</a>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: CARA KERJA / BAYAR DI TEMPAT -->
+          <div class="hero-slide slide-bakery">
+            <div class="hero-copy">
+              <h1>Pesan online,<br><span>bayar di tempat</span></h1>
+              <p>Tanpa biaya admin. Ambil tiket SJV- dan bayar tunai langsung di toko.</p>
+              <a href="katalog.html" class="btn-primary hero-cta">Cari Menu Terdekat →</a>
+            </div>
+            <div class="hero-media">
+              <img src="assets/img/hero-food-2.png" class="hero-dish-cutout" alt="Roti & Pastry Surplus SAJIVA" loading="eager">
+            </div>
+            <div class="promo-card">
+              <div class="promo-tag">Cara Mudah</div>
+              <div class="promo-big">3 LANGKAH</div>
+              <div class="promo-sub">Pesan · Tunjukkan Kode · Bayar Tunai</div>
+              <a href="pesanan.html" class="promo-link">Lihat Pesanan Saya →</a>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: AJAKAN MITRA TOKO -->
+          <div class="hero-slide slide-dark">
+            <div class="hero-copy">
+              <h1>Punya warung?<br><span>Gabung Mitra SAJIVA</span></h1>
+              <p>Ubah sisa porsi harian menjadi pemasukan tambahan dengan 0% komisi.</p>
+              <a href="register.html?role=seller" class="btn-primary hero-cta">Daftar Mitra Toko →</a>
+            </div>
+            <div class="hero-media">
+              <img src="assets/img/hero-food-3.png" class="hero-dish-cutout" alt="Mitra Warung SAJIVA" loading="eager">
+            </div>
+            <div class="promo-card">
+              <div class="promo-tag">Khusus Penjual</div>
+              <div class="promo-big">0% KOMISI</div>
+              <div class="promo-sub">Pembeli bayar tunai langsung di tokomu</div>
+              <a href="register.html?role=seller" class="promo-link">Buka Toko Sekarang →</a>
+            </div>
+          </div>
+
+        </div>
+
+        <button type="button" class="slider-arrow slider-prev" onclick="moveSlide(-1)" aria-label="Slide sebelumnya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="slider-arrow slider-next" onclick="moveSlide(1)" aria-label="Slide berikutnya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <div class="slider-dots" id="sliderDots">
+          <button type="button" class="slider-dot active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
+          <button type="button" class="slider-dot" onclick="goToSlide(1)" aria-label="Slide 2"></button>
+          <button type="button" class="slider-dot" onclick="goToSlide(2)" aria-label="Slide 3"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALUR SINGKAT SAJIVA -->
+    <section class="surplus-flow-strip" aria-label="Cara Pesan">
+      <div class="flow-step">
+        <span class="flow-num">1</span>
+        <div>
+          <strong>Pilih Menu Hemat</strong>
+          <span>Diskon hingga 50% sebelum toko tutup</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">2</span>
+        <div>
+          <strong>Buat Pesanan</strong>
+          <span>Dapat kode tiket untuk ambil di toko</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">3</span>
+        <div>
+          <strong>Ambil &amp; Bayar Langsung</strong>
+          <span>Bayar tunai di kasir tanpa biaya admin</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KATEGORI -->
+    <section class="section">
+      <div class="section-head">
+        <div><h2 class="section-title">Kategori Pilihan</h2></div>
+        <a href="katalog.html" class="section-link">Semua →</a>
+      </div>
+      <div class="cat-grid" id="categoryGrid"></div>
+    </section>
+
+    <!-- MITRA TOKO TERDEKAT (KLIK TOKO UNTUK LIHAT SEMUA MENU TOKO TERSEBUT) -->
+    <section class="section" style="padding-top:8px;">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Mitra Toko Terdekat</h2>
+        </div>
+        <div class="section-actions-inline">
+          <button type="button" class="map-pill-btn" onclick="LocationPicker.openMapModal()"><img src="assets/img/location.png" class="btn-loc-icon" alt=""><span>Peta</span></button>
+        </div>
+      </div>
+      <div class="stores-strip" id="storesStrip"></div>
+    </section>
+
+    <section class="section" id="terdekatSection">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="terdekatTitle">Makanan Terdekat di Sekitarmu</h2>
+          <p class="section-sub" id="terdekatSub">Penjual terdekat di sekitar Bandung, Jawa Barat</p>
+        </div>
+        <div class="section-actions-inline">
+          <a href="katalog.html" class="section-link">Semua →</a>
+        </div>
+      </div>
+      <div class="food-grid" id="terdekatGrid"></div>
+    </section>
+
+    <section class="section" id="rekomendasiSection">
+      <div class="section-head">
+        <div><h2 class="section-title">Rekomendasi Hari Ini</h2></div>
+        <a href="katalog.html" class="section-link">Lihat Semua →</a>
+      </div>
+      <div class="food-grid" id="rekomendasiGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:8px;">SAJIVA<span>.</span></div>
+        <p>Platform Marketplace Makanan Surplus untuk mengurangi limbah makanan sekaligus menyediakan makanan bergizi harga terjangkau.</p>
+      </div>
+      <div>
+        <h4>Navigasi &amp; Mitra</h4>
+        <p><a href="index.html">Beranda</a> · <a href="katalog.html">Katalog Makanan</a> · <a href="pesanan.html">Pesanan Saya</a> · <a href="profil.html">Profil</a> · <a href="login.html?role=seller" class="js-seller-portal-link" style="color:var(--color-primary); font-weight:700;">Portal Mitra Penjual</a></p>
+      </div>
+      <div>
+        <h4>Ketentuan Layanan</h4>
+        <p>Bayar Langsung di Tempat · Batas Waktu Pengambilan · Bantuan</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 3;
+    let slideTimer;
+
+    function goToSlide(idx) {
+      currentSlide = (idx + totalSlides) % totalSlides;
+      document.getElementById("heroTrack").style.transform = `translateX(-${currentSlide * 100}%)`;
+      document.querySelectorAll(".slider-dot").forEach((d, i) => d.classList.toggle("active", i === currentSlide));
+    }
+
+    function moveSlide(delta) {
+      goToSlide(currentSlide + delta);
+      resetAutoSlide();
+    }
+
+    function resetAutoSlide() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => goToSlide(currentSlide + 1), 5500);
+    }
+
+    const sliderEl = document.getElementById("heroSlider");
+    sliderEl.addEventListener("mouseenter", () => clearInterval(slideTimer));
+    sliderEl.addEventListener("mouseleave", resetAutoSlide);
+
+    let touchStartX = 0;
+    sliderEl.addEventListener("touchstart", e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    sliderEl.addEventListener("touchend", e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) moveSlide(diff < 0 ? 1 : -1);
+    }, { passive: true });
+
+    resetAutoSlide();
+
+    let activeCategory = "Semua";
+    let _lastCategorySig = "";
+
+    function renderCategories() {
+      const grid = document.getElementById("categoryGrid");
+      if (!grid) return;
+
+      if (!SajivaData.areCategoriesReady()) {
+        _lastCategorySig = "__skeleton__";
+        grid.innerHTML = Array.from({ length: 7 }, () => `
+          <div class="cat-item cat-skeleton-item" aria-hidden="true">
+            <div class="cat-skeleton-circle"></div>
+            <span class="cat-skeleton-text"></span>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const categories = SajivaData.getCategories();
+      if (!categories.some(c => c.id === activeCategory)) {
+        activeCategory = "Semua";
+      }
+
+      const nextSig = categories.map(c => `${c.id}|${c.slug}|${c.name}`).join(";;") + "::" + activeCategory;
+      if (_lastCategorySig === nextSig && !grid.querySelector(".cat-skeleton-item")) {
+        return;
+      }
+      _lastCategorySig = nextSig;
+
+      const iconKeys = resolveCategoryIconKeys(categories);
+      grid.innerHTML = categories.map((cat, idx) => `
+        <div class="cat-item ${cat.id === activeCategory ? 'active' : ''}" onclick="filterCategory('${cat.id}')">
+          <div class="cat-circle">
+            ${getCategoryIconSvg(cat, "cat-svg-icon", iconKeys[idx])}
+          </div>
+          <span class="cat-name">${cat.name}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderStores() {
+      const stores = [...SajivaData.getStores()].sort((a, b) => a.distanceKm - b.distanceKm);
+      document.getElementById("storesStrip").innerHTML = stores.map(store => `
+        <a href="toko.html?id=${store.id}" class="store-chip-card">
+          <img src="${store.coverImg}" alt="${store.name}" class="store-chip-img" loading="lazy" decoding="async">
+          <div class="store-chip-body">
+            <div class="store-chip-title">${store.name}</div>
+            <div class="store-chip-meta">${store.distance} · ★ ${store.rating} · ${store.menuCount} menu</div>
+            <div class="store-chip-time">Ambil ${store.pickupTime} · Mulai ${formatRupiah(store.minPrice)}</div>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    function createFoodCard(item, idx = 0) {
+      const isOut = item.stock <= 0;
+      const imgLoadingAttr = idx < 6 ? 'loading="eager"' : 'loading="lazy" decoding="async"';
+      return `
+        <div class="food-card ${isOut ? 'is-out' : ''}">
+          <a href="detail.html?id=${item.id}" class="food-thumb" title="Lihat detail ${item.name}">
+            <span class="badge-disc">-${item.discount}%</span>
+            <span class="badge-stock ${isOut ? 'out' : ''}">${isOut ? 'Stok Habis' : 'Sisa ' + item.stock}</span>
+            <img src="${item.img}" alt="${item.name}" ${imgLoadingAttr} onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <span style="display:none;">${item.emoji}</span>
+          </a>
+          <div class="food-body">
+            <a href="detail.html?id=${item.id}" class="food-title">${item.name}</a>
+            <div class="food-meta">
+              <a href="toko.html?id=${item.storeId}" class="food-store-link">${item.store}</a> · ${item.distance} · ★ ${item.rating}
+            </div>
+            <div class="food-time">Ambil: ${item.pickupTime}</div>
+            ${isOut ? '<div class="stock-warn-note">Maaf, Stok Tidak Mencukupi</div>' : ''}
+            <div class="food-footer">
+              <div>
+                <div class="price-old">${formatRupiah(item.priceNormal)}</div>
+                <div class="price-now">${formatRupiah(item.priceSurplus)}</div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-cart-add" ${isOut ? 'disabled' : `onclick="CartUI.addItem('${item.id}', 1)"`} title="Tambah ke Keranjang">
+                  <img src="assets/img/chart%20nothing.png" alt="Keranjang" loading="lazy" decoding="async">
+                </button>
+                <button type="button" class="btn-primary ${isOut ? 'btn-disabled' : ''}" ${isOut ? 'disabled' : `onclick="handleOrder('${item.id}')"`}>
+                  ${isOut ? 'Habis' : 'Pesan'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let _lastFoodsSig = "";
+
+    function renderFoods() {
+      renderStores();
+      const allFoods = SajivaData.getFoods();
+      const filtered = activeCategory === "Semua"
+        ? allFoods
+        : allFoods.filter(f => f.category === activeCategory);
+
+      const loc = LocationPicker.getLocationObj();
+      const nextFoodsSig = activeCategory + "::" + loc.lat + "," + loc.lng + "::" +
+        filtered.map(f => `${f.id}|${f.stock}|${f.category}|${f.priceSurplus}`).join(";");
+      if (_lastFoodsSig === nextFoodsSig) return;
+      _lastFoodsSig = nextFoodsSig;
+
+      const terdekatSection = document.getElementById("terdekatSection");
+      const rekomendasiSection = document.getElementById("rekomendasiSection");
+      const terdekatTitle = document.getElementById("terdekatTitle");
+
+      if (activeCategory === "Semua") {
+        terdekatTitle.textContent = "Makanan Terdekat di Sekitarmu";
+        const nearestSorted = [...filtered].sort((a, b) => a.distanceKm - b.distanceKm);
+        const terdekat = nearestSorted.slice(0, 4);
+        const terdekatIds = new Set(terdekat.map(t => t.id));
+        const rekomendasi = filtered.filter(f => !terdekatIds.has(f.id)).slice(0, 4);
+
+        terdekatSection.style.display = "block";
+        rekomendasiSection.style.display = rekomendasi.length > 0 ? "block" : "none";
+
+        document.getElementById("terdekatGrid").innerHTML = terdekat.map((item, idx) => createFoodCard(item, idx)).join("");
+        document.getElementById("rekomendasiGrid").innerHTML = rekomendasi.map((item, idx) => createFoodCard(item, 4 + idx)).join("");
+      } else {
+        terdekatTitle.textContent = `Kategori: ${activeCategory}`;
+        terdekatSection.style.display = "block";
+        rekomendasiSection.style.display = "none";
+
+        document.getElementById("terdekatGrid").innerHTML = filtered.length
+          ? filtered.sort((a, b) => a.distanceKm - b.distanceKm).map((item, idx) => createFoodCard(item, idx)).join("")
+          : `<div class="empty-state" style="grid-column: 1 / -1;"><p style="color:var(--color-text-muted); margin:0;">Belum ada menu di kategori ini.</p></div>`;
+      }
+    }
+
+    function filterCategory(catId) {
+      activeCategory = catId;
+      renderCategories();
+      renderFoods();
+    }
+
+    function handleOrder(foodId) {
+      const food = SajivaData.getFoodById(foodId);
+      if (!food || food.stock <= 0) {
+        Toast.show("Maaf, Stok Tidak Mencukupi.", "error");
+        renderFoods();
+        return;
+      }
+      window.location.href = "detail.html?id=" + foodId;
+    }
+
+    window.addEventListener("sajiva:locationChanged", renderFoods);
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCategories();
+      renderFoods();
+      SajivaData.loadAll().then(res => {
+        if (res && res.updated) {
+          renderCategories();
+          renderFoods();
+        }
+        CartUI.updateBadge();
+      });
+    });
+  </script>
+
+  <!-- SAJIVA Mobile Bottom Nav -->
+  <nav class="sajiva-bottom-nav" aria-label="Navigasi Mobile">
+    <a href="index.html" class="active" aria-label="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></svg><span>Beranda</span></a>
+    <a href="katalog.html" aria-label="Katalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg><span>Katalog</span></a>
+    <a href="pesanan.html" aria-label="Pesanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>Pesanan</span></a>
+    <a href="profil.html" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 14.2-4 16 0" /></svg><span>Profil</span></a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  /* ===== SAJIVA Design Tokens (identik dengan buyer/css/design-tokens.css) ===== */
+  --color-primary: #E05A2B;
+  --color-primary-dark: #C84B1F;
+  --color-primary-light: #FFF1EC;
+
+  --color-accent: #E05A2B;
+  --color-accent-dark: #C84B1F;
+
+  --color-cream: #F8F7F4;
+  --color-neutral-bg: #FFFFFF;
+  --color-neutral-soft: #E7E5E0;
+  --color-surface: #F8F7F4;
+  --color-ink: #1C1917;
+  --color-ink-soft: #6B6560;
+
+  --color-success: #16A34A;
+  --color-success-soft: #DCFCE7;
+  --color-warning: #B45309;
+  --color-warning-soft: #FEF3C7;
+  --color-danger: #DC2626;
+  --color-danger-soft: #FEE2E2;
+  --color-info: #2563EB;
+  --color-info-soft: #DBEAFE;
+}
+
+body {
+  background-color: var(--color-neutral-bg);
+  color: var(--color-ink);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+#sajiva-qr-reader {
+  border: none !important;
+  max-width: 100% !important;
+}
+
+#sajiva-qr-reader video,
+#sajiva-qr-reader canvas {
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 12px;
+}
+
+#sajiva-qr-reader button {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+#sajiva-qr-reader select {
+  max-width: 100%;
+  border: 1px solid var(--color-neutral-soft);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  background: #ffffff;
+}

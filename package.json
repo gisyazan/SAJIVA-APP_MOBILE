@@ -1,0 +1,13 @@
+{
+  "name": "sajiva-unified",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SAJIVA Unified Web Server — menjalankan Buyer (/) dan Seller (/seller) secara bersamaan dalam satu origin.",
+  "scripts": {
+    "setup": "npm --prefix Seller install",
+    "dev": "node server.mjs --dev",
+    "build": "npm --prefix Seller run build",
+    "start": "node server.mjs"
+  }
+}
