@@ -114,7 +114,7 @@ export default function Dashboard() {
             {pesanan.slice(0, 5).map((o) => (
               <div
                 key={o.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cream pb-3 last:border-0 last:pb-0"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl bg-cream/50 border border-neutral-soft"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
