@@ -726,7 +726,7 @@ const SajivaData = {
         const [catRes, vendorRes, prodRes, revRes] = await Promise.all([
           sb.from("categories").select("id, name, slug").order("id", { ascending: true }),
           sb.from("vendors").select("id, owner_id, name, description, logo_url, phone, address, city, latitude, longitude, open_time, close_time, is_open, status"),
-          sb.from("products").select("id, vendor_id, category_id, name, description, price, original_price, pickup_deadline, stock, image_url, is_available, vendors(*), categories(*)"),
+          sb.from("products").select("id, vendor_id, category_id, name, description, price, original_price, pickup_deadline, stock, image_url, image_urls, is_available, vendors(*), categories(*)"),
           sb.from("reviews").select("id, vendor_id, order_id, buyer_id, buyer_name, product_name, rating, comment, created_at").order("created_at", { ascending: false }).limit(200)
         ]);
 
@@ -862,7 +862,8 @@ const SajivaData = {
             discount: discountPct,
             stock: stockVal,
             emoji: "🍱",
-            img: optimizeImageUrl(p.image_url || vendor.logo_url || "assets/img/food-1.png", 400),
+            img: optimizeImageUrl((Array.isArray(p.image_urls) && p.image_urls[0]) || p.image_url || vendor.logo_url || "assets/img/food-1.png", 400),
+            imgs: Array.isArray(p.image_urls) && p.image_urls.length > 0 ? p.image_urls.filter(Boolean).map(u => optimizeImageUrl(u, 800)) : [optimizeImageUrl(p.image_url || vendor.logo_url || "assets/img/food-1.png", 800)],
             section: idx < 4 ? "terdekat" : "rekomendasi"
           };
         });

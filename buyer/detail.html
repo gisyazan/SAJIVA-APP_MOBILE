@@ -84,10 +84,13 @@
       const gmapsUrl = SajivaMap.googleMapsUrl(food.lat, food.lng, food.store);
 
       document.getElementById("detailContainer").innerHTML = `
+        <div style="min-width:0;">
         <div class="detail-photo ${isOut ? 'is-out' : ''}">
           <span class="badge-disc" style="font-size:13px; padding:6px 14px; z-index:2;">HEMAT ${food.discount}%</span>
-          <img src="${food.img}" alt="${food.name}" decoding="async" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+          <img id="detailMainImg" src="${(food.imgs && food.imgs[0]) || food.img}" alt="${food.name}" decoding="async" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
           <span style="display:none;">${food.emoji}</span>
+        </div>
+        ${food.imgs && food.imgs.length > 1 ? `<div style="display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; margin-top:10px;">${food.imgs.slice(0,5).map((u,i) => `<button type="button" onclick="document.getElementById('detailMainImg').src='${u}'; this.parentNode.querySelectorAll('button').forEach(b=>b.style.borderColor='var(--color-border)'); this.style.borderColor='var(--color-primary)';" style="padding:0; aspect-ratio:1/1; border-radius:10px; overflow:hidden; border:2px solid ${i===0?'var(--color-primary)':'var(--color-border)'}; background:#f8f7f4; cursor:pointer;"><img src="${u}" alt="Foto ${i+1}" style="width:100%; height:100%; object-fit:cover; display:block;"></button>`).join('')}</div>` : ''}
         </div>
         <div style="min-width:0;">
           <div class="detail-badges">
