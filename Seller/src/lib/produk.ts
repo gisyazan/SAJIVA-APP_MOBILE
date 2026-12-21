@@ -12,6 +12,7 @@ export type Produk = {
   stock: number;
   pickup_deadline?: string | null;
   image_url: string | null;
+  image_urls?: string[] | null;
   is_available: boolean;
   created_at: string;
   updated_at: string;
@@ -143,7 +144,7 @@ export async function uploadGambar(
   file: File
 ): Promise<{ ok: boolean; url?: string; error?: string }> {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const filePath = `${userId}/${Date.now()}-${safeName}`;
+  const filePath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
   const { error: uploadErr } = await supabase.storage
     .from(bucket)
     .upload(filePath, file, { upsert: true });

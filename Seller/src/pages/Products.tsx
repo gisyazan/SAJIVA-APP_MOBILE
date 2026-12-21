@@ -70,16 +70,18 @@ export default function Products() {
     }
 
     setSaving(true);
-    let finalImageUrl = data.image_url;
-    if (data.imageFile) {
-      const up = await uploadGambar("product-images", user.id, data.imageFile);
+    const uploadedUrls: string[] = [];
+    for (const file of data.imageFiles) {
+      const up = await uploadGambar("product-images", user.id, file);
       if (!up.ok) {
         setSaving(false);
         showToast("Gagal upload foto produk: " + up.error, "error");
         return;
       }
-      finalImageUrl = up.url ?? null;
+      if (up.url) uploadedUrls.push(up.url);
     }
+    const finalImageUrls = [...data.existingImageUrls, ...uploadedUrls].slice(0, 5);
+    const finalImageUrl = finalImageUrls[0] ?? null;
 
     const payload = {
       name: data.name,
@@ -90,6 +92,7 @@ export default function Products() {
       pickup_deadline: data.pickup_deadline || null,
       category_id: data.category_id,
       image_url: finalImageUrl,
+      image_urls: finalImageUrls,
       is_available: data.stock > 0,
     };
 

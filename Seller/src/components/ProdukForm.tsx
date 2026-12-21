@@ -2,6 +2,12 @@ import CategorySelect from "./CategorySelect";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import type { Produk, Kategori } from "../lib/produk";
 
+const MAX_PHOTOS = 5;
+
+type PhotoItem =
+  | { kind: "existing"; url: string; preview: string }
+  | { kind: "new"; file: File; preview: string };
+
 export type ProdukFormValues = {
   name: string;
   description: string;
@@ -12,6 +18,8 @@ export type ProdukFormValues = {
   pickup_deadline: string;
   image_url: string | null;
   imageFile: File | null;
+  existingImageUrls: string[];
+  imageFiles: File[];
 };
 
 type ProdukFormProps = {
@@ -21,6 +29,19 @@ type ProdukFormProps = {
   onSave: (data: ProdukFormValues) => Promise<void> | void;
   onCancel: () => void;
 };
+
+function buildInitialPhotos(initial?: Produk | null): PhotoItem[] {
+  const fromArray = Array.isArray(initial?.image_urls)
+    ? initial!.image_urls.filter((u) => typeof u === "string" && u.trim().length > 0)
+    : [];
+  if (fromArray.length > 0) {
+    return fromArray.slice(0, MAX_PHOTOS).map((u) => ({ kind: "existing", url: u, preview: u }));
+  }
+  if (initial?.image_url) {
+    return [{ kind: "existing", url: initial.image_url, preview: initial.image_url }];
+  }
+  return [];
+}
 
 export default function ProdukForm({
   initial,
@@ -38,27 +59,59 @@ export default function ProdukForm({
   const [categoryId, setCategoryId] = useState<number | null>(
     initial?.category_id ?? null
   );
-  const [imageUrl, setImageUrl] = useState(initial?.image_url ?? "");
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState(initial?.image_url ?? "");
+  const [photos, setPhotos] = useState<PhotoItem[]>(() => buildInitialPhotos(initial));
+  const [urlDraft, setUrlDraft] = useState("");
   const [formErr, setFormErr] = useState("");
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setFormErr("Ukuran foto maksimal 5 MB.");
+    const selected = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!selected.length) return;
+
+    const remaining = MAX_PHOTOS - photos.length;
+    if (remaining <= 0) {
+      setFormErr(`Maksimal ${MAX_PHOTOS} foto per produk.`);
+      return;
+    }
+
+    const toAdd: PhotoItem[] = [];
+    for (const file of selected) {
+      if (toAdd.length >= remaining) {
+        setFormErr(`Maksimal ${MAX_PHOTOS} foto per produk. Sebagian file tidak ditambahkan.`);
+        break;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setFormErr("Ukuran setiap foto maksimal 5 MB.");
+        continue;
+      }
+      toAdd.push({ kind: "new", file, preview: URL.createObjectURL(file) });
+    }
+
+    if (toAdd.length > 0) {
+      if (selected.length <= remaining) setFormErr("");
+      setPhotos((prev) => [...prev, ...toAdd].slice(0, MAX_PHOTOS));
+    }
+  }
+
+  function handleAddUrl() {
+    const clean = urlDraft.trim();
+    if (!clean) return;
+    if (photos.length >= MAX_PHOTOS) {
+      setFormErr(`Maksimal ${MAX_PHOTOS} foto per produk.`);
+      return;
+    }
+    if (!/^https?:\/\/.+/i.test(clean)) {
+      setFormErr("URL foto harus diawali http:// atau https://");
       return;
     }
     setFormErr("");
-    setImageFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setPhotos((prev) => [...prev, { kind: "existing", url: clean, preview: clean }]);
+    setUrlDraft("");
   }
 
-  function handleClearImage() {
-    setImageFile(null);
-    setImageUrl("");
-    setPreviewUrl("");
+  function handleRemovePhoto(idx: number) {
+    setPhotos((prev) => prev.filter((_, i) => i !== idx));
+    setFormErr("");
   }
 
   function handleSubmit(e: FormEvent) {
@@ -76,6 +129,14 @@ export default function ProdukForm({
       setFormErr("Harga normal tidak boleh lebih rendah dari harga surplus.");
       return;
     }
+
+    const existingImageUrls = photos
+      .filter((p): p is { kind: "existing"; url: string; preview: string } => p.kind === "existing")
+      .map((p) => p.url);
+    const imageFiles = photos
+      .filter((p): p is { kind: "new"; file: File; preview: string } => p.kind === "new")
+      .map((p) => p.file);
+
     onSave({
       name: name.trim(),
       description: description.trim(),
@@ -84,8 +145,10 @@ export default function ProdukForm({
       stock: Math.max(0, parseInt(String(stock), 10) || 0),
       category_id: categoryId,
       pickup_deadline: pickupDeadline.trim(),
-      image_url: imageUrl.trim() || null,
-      imageFile,
+      image_url: existingImageUrls[0] ?? null,
+      imageFile: imageFiles[0] ?? null,
+      existingImageUrls,
+      imageFiles,
     });
   }
 
@@ -95,55 +158,78 @@ export default function ProdukForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-xs font-bold text-ink mb-1.5">
-          Foto Produk
-        </label>
-        <div className="flex items-start gap-3.5">
-          <div className="w-28 aspect-4/3 rounded-xl overflow-hidden bg-[#EFEAE4] border border-neutral-soft shrink-0 flex items-center justify-center">
-            {previewUrl ? (
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="block text-xs font-bold text-ink">
+            Foto Produk (1–{MAX_PHOTOS} foto)
+          </label>
+          <span className="text-[11px] font-bold text-ink-soft">
+            {photos.length}/{MAX_PHOTOS} foto
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-2.5">
+          {photos.map((p, idx) => (
+            <div
+              key={`${p.preview}-${idx}`}
+              className="relative aspect-square rounded-xl overflow-hidden bg-[#EFEAE4] border border-neutral-soft"
+            >
               <img
-                src={previewUrl}
-                alt="Preview produk"
+                src={p.preview}
+                alt={`Foto ${idx + 1}`}
                 className="w-full h-full object-cover block"
               />
-            ) : (
-              <span className="text-[11px] font-semibold text-ink-soft px-2 text-center">
-                Belum ada foto
-              </span>
-            )}
-          </div>
-          <div className="flex-1 min-w-0 space-y-2">
-            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-neutral-soft bg-cream text-xs font-bold text-ink hover:border-primary hover:text-primary cursor-pointer transition">
-              <span>Pilih Foto (JPG/PNG/WebP)</span>
+              {idx === 0 && (
+                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-primary text-white text-[9px] font-bold">
+                  Utama
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => handleRemovePhoto(idx)}
+                aria-label={`Hapus foto ${idx + 1}`}
+                className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center hover:bg-danger transition"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+
+          {photos.length < MAX_PHOTOS && (
+            <label className="aspect-square rounded-xl border-2 border-dashed border-neutral-soft bg-cream/60 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-primary hover:text-primary text-ink-soft transition">
+              <span className="text-lg font-bold leading-none">+</span>
+              <span className="text-[10px] font-bold">Tambah</span>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                multiple
                 onChange={handleFileChange}
                 className="sr-only"
               />
             </label>
-            <input
-              type="url"
-              className={inputClass}
-              value={imageUrl}
-              onChange={(e) => {
-                setImageFile(null);
-                setImageUrl(e.target.value);
-                setPreviewUrl(e.target.value);
-              }}
-              placeholder="Atau tempel URL gambar..."
-            />
-            {previewUrl && (
-              <button
-                type="button"
-                onClick={handleClearImage}
-                className="text-xs font-semibold text-danger hover:underline"
-              >
-                Hapus foto
-              </button>
-            )}
-          </div>
+          )}
         </div>
+
+        <div className="flex gap-2">
+          <input
+            type="url"
+            className={inputClass}
+            value={urlDraft}
+            onChange={(e) => setUrlDraft(e.target.value)}
+            placeholder="Atau tempel URL foto lalu klik Tambah..."
+            disabled={photos.length >= MAX_PHOTOS}
+          />
+          <button
+            type="button"
+            onClick={handleAddUrl}
+            disabled={photos.length >= MAX_PHOTOS || !urlDraft.trim()}
+            className="px-3.5 py-2 rounded-xl border border-neutral-soft bg-cream text-xs font-bold text-ink hover:border-primary hover:text-primary disabled:opacity-50 shrink-0 transition"
+          >
+            Tambah
+          </button>
+        </div>
+        <p className="text-[11px] text-ink-soft mt-1">
+          JPG/PNG/WebP maks. 5 MB per foto. Foto pertama otomatis menjadi foto utama.
+        </p>
       </div>
 
       <div>
@@ -184,7 +270,7 @@ export default function ProdukForm({
             onChange={(e) => setPrice(Number(e.target.value))}
           />
           <p className="text-[11px] text-ink-soft mt-1">
-            Harga jual akhir di katalog pembeli.
+            Harga setelah diskon surplus.
           </p>
         </div>
         <div>
