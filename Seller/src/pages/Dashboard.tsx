@@ -127,7 +127,7 @@ export default function Dashboard() {
                     <span className="text-xs text-ink-soft">· {o.pembeli}</span>
                   </div>
                   <p className="text-xs text-ink-soft truncate">
-                    {o.produk} ({o.jumlah}x)
+                    {/\(\d+x\)/.test(o.produk) ? o.produk : `${o.produk} (${o.jumlah}x)`}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end shrink-0">
