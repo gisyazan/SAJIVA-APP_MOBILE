@@ -121,12 +121,12 @@
           <div class="impact-grid">
             <div class="impact-card">
               <div class="impact-label" id="impactLabel1">MAKANAN DISELAMATKAN</div>
-              <div class="impact-val" id="impactVal1">14 Porsi</div>
+              <div class="impact-val" id="impactVal1">0 Porsi</div>
               <div class="impact-sub" id="impactSub1">Dari pesanan selesai</div>
             </div>
             <div class="impact-card">
               <div class="impact-label" id="impactLabel2">PENGELUARAN DIHEMAT</div>
-              <div class="impact-val" style="color:var(--color-primary);" id="impactVal2">Rp 168.000</div>
+              <div class="impact-val" style="color:var(--color-primary);" id="impactVal2">Rp 0</div>
               <div class="impact-sub" id="impactSub2">Total selisih harga surplus</div>
             </div>
           </div>
@@ -267,6 +267,19 @@
         document.getElementById("impactLabel2").textContent = "KOMISI PLATFORM";
         document.getElementById("impactVal2").textContent = "0% (Gratis)";
         document.getElementById("impactSub2").textContent = "Bayar tunai langsung di toko";
+      } else {
+        const allOrders = (window.SajivaData && typeof SajivaData.getOrders === "function")
+          ? SajivaData.getOrders().filter(o => o && o.isSupabase)
+          : [];
+        const completed = allOrders.filter(o => o.status === "Selesai");
+        const totalPorsi = completed.reduce((sum, o) => sum + (Number(o.qty) || 0), 0);
+        const totalHemat = completed.reduce((sum, o) => sum + (Number(o.savedAmount) || 0), 0);
+        document.getElementById("impactLabel1").textContent = "MAKANAN DISELAMATKAN";
+        document.getElementById("impactVal1").textContent = totalPorsi + " Porsi";
+        document.getElementById("impactSub1").textContent = "Dari pesanan selesai";
+        document.getElementById("impactLabel2").textContent = "PENGELUARAN DIHEMAT";
+        document.getElementById("impactVal2").textContent = "Rp " + totalHemat.toLocaleString("id-ID");
+        document.getElementById("impactSub2").textContent = "Total selisih harga surplus";
       }
 
       document.getElementById("editName").value = user.name || "";

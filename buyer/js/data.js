@@ -1357,11 +1357,9 @@ const SajivaData = {
         };
       });
 
-      if (mapped.length > 0) {
-        this._liveOrders = mapped;
-        this._writeJSON(this.KEYS.ORDERS, mapped);
-        return true;
-      }
+      this._liveOrders = mapped;
+      this._writeJSON(this.KEYS.ORDERS, mapped);
+      return true;
       return false;
     } catch {
       return false;
