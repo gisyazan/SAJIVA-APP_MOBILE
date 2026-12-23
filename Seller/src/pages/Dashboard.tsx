@@ -4,7 +4,6 @@ import { useAuth } from "../lib/AuthContext";
 import { useOrders } from "../lib/OrdersContext";
 import { ambilVendorId, ambilProduk, type Produk } from "../lib/produk";
 import { formatRupiah } from "../lib/format";
-import { pendapatanMingguan } from "../data/dummy";
 import { useToast } from "../lib/toast";
 import StatCard from "../components/StatCard";
 
@@ -36,6 +35,34 @@ export default function Dashboard() {
   const menungguKonfirmasi = pesanan.filter((p) => p.status === "Menunggu Konfirmasi");
   const siapDiambil = pesanan.filter((p) => p.status === "Siap Diambil");
   const pesananSelesai = pesanan.filter((p) => p.status === "Selesai").length;
+
+  const HARI_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  const pendapatanMingguan = Array.from({ length: 7 }, (_, idx) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (6 - idx));
+    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    return { key, hari: HARI_ID[d.getDay()], nilai: 0 };
+  });
+  const bucketMap = new Map(pendapatanMingguan.map((b) => [b.key, b]));
+  for (const o of pesanan) {
+    if (o.status !== "Selesai" || !o.createdAt) continue;
+    const t = new Date(o.createdAt);
+    if (Number.isNaN(t.getTime())) continue;
+    const key = `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`;
+    const bucket = bucketMap.get(key);
+    if (bucket) bucket.nilai += Number(o.total) || 0;
+  }
+  const maxNilaiMingguan = Math.max(...pendapatanMingguan.map((d) => d.nilai), 1);
+  const totalMingguan = pendapatanMingguan.reduce((s, d) => s + d.nilai, 0);
+  const formatShortRp = (val: number) =>
+    val >= 1_000_000
+      ? `${(val / 1_000_000).toFixed(1).replace(".0", "").replace(".", ",")}jt`
+      : val >= 1_000
+      ? `${Math.round(val / 1_000)}rb`
+      : val > 0
+      ? String(val)
+      : "";
 
   function handleValidasiCepat(e: FormEvent) {
     e.preventDefault();
@@ -231,17 +258,26 @@ export default function Dashboard() {
             7 hari terakhir
           </span>
         </div>
-        <div className="flex items-end gap-2.5 h-40">
+        <div className="flex items-end gap-2.5 h-44">
           {pendapatanMingguan.map((d) => (
-            <div key={d.hari} className="flex-1 h-full flex flex-col justify-end items-center gap-1.5">
+            <div key={d.key} className="flex-1 h-full flex flex-col justify-end items-center gap-1">
+              <span className="text-[10px] font-bold text-ink-soft h-4">
+                {formatShortRp(d.nilai)}
+              </span>
               <div
-                className="w-full bg-primary rounded-t-lg transition-all"
-                style={{ height: `${(d.nilai / 1050000) * 100}%` }}
+                className={`w-full rounded-t-lg transition-all ${d.nilai > 0 ? "bg-primary" : "bg-cream"}`}
+                style={{ height: `${d.nilai > 0 ? Math.max((d.nilai / maxNilaiMingguan) * 78, 10) : 6}%` }}
+                title={formatRupiah(d.nilai)}
               />
               <span className="text-xs font-semibold text-ink-soft">{d.hari}</span>
             </div>
           ))}
         </div>
+        {totalMingguan === 0 && (
+          <p className="text-xs text-ink-soft text-center mt-3">
+            Belum ada pesanan berstatus Selesai dalam 7 hari terakhir.
+          </p>
+        )}
       </div>
     </div>
   );
