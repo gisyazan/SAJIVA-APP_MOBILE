@@ -655,7 +655,8 @@ const SajivaData = {
     return JSON.stringify({
       source: source || "local",
       cats: (cats || []).map(c => [c.id, c.name, c.slug]),
-      stores: (stores || []).map(s => [s.id, s.name, s.coverImg, s.lat, s.lng]),
+      stores: (stores || []).map(s => [s.id, s.name, s.coverImg, s.lat, s.lng, s.rating]),
+      reviews: (this._liveReviews || []).map(r => r.id),
       foods: (foods || []).map(f => [f.id, f.stock, f.priceSurplus, f.category, f.name])
     });
   },
@@ -668,6 +669,7 @@ const SajivaData = {
       if (sess.source === "supabase" && Array.isArray(sess.stores) && Array.isArray(sess.foods) && sess.foods.length > 0) {
         this._liveStores = sess.stores;
         this._liveFoods = sess.foods;
+        if (Array.isArray(sess.reviews)) this._liveReviews = sess.reviews;
         this._usingSupabaseData = true;
       }
       this._swrSnapshotSig = this._buildSnapshotSig(
@@ -875,7 +877,8 @@ const SajivaData = {
           source: "supabase",
           categories: activeCats,
           stores: this._liveStores,
-          foods: this._liveFoods
+          foods: this._liveFoods,
+          reviews: this._liveReviews
         });
         const nextSig = this._buildSnapshotSig(activeCats, this._liveStores, this._liveFoods, "supabase");
         const updated = nextSig !== prevSig;

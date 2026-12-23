@@ -180,6 +180,10 @@
       const container = document.getElementById("storeReviewsSection");
       if (!container || !storeObj) return;
       const summary = SajivaData.getStoreRatingSummary(storeObj.id);
+      if (summary.count === 0 && storeObj.name) {
+        const byName = SajivaData.getStoreRatingSummary(storeObj.name);
+        if (byName.count > 0) Object.assign(summary, byName);
+      }
       const cardsHtml = summary.reviews.length
         ? summary.reviews.map(rev => {
             const init = rev.buyerName.split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase();
@@ -234,6 +238,9 @@
       SajivaData.loadAll().then(res => {
         if (res && res.updated) {
           renderStorefront();
+        } else {
+          const curStore = SajivaData.getStoreById(storeId) || SajivaData.getStores()[0];
+          if (curStore) renderStoreReviews(curStore);
         }
         CartUI.updateBadge();
       });
